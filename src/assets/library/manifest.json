@@ -1,0 +1,177 @@
+{
+  "characters/maple-idle": {
+    "src": "/src/assets/library/characters/maple-idle.png",
+    "width": 196,
+    "height": 303,
+    "anchorX": 0.6173,
+    "anchorY": 0.9868
+  },
+  "characters/maple-walk": {
+    "src": "/src/assets/library/characters/maple-walk.png",
+    "width": 211,
+    "height": 302,
+    "anchorX": 0.7488,
+    "anchorY": 0.9868
+  },
+  "characters/maple-rest": {
+    "src": "/src/assets/library/characters/maple-rest.png",
+    "width": 302,
+    "height": 265,
+    "anchorX": 0.4934,
+    "anchorY": 0.9811
+  },
+  "characters/rio-idle": {
+    "src": "/src/assets/library/characters/rio-idle.png",
+    "width": 186,
+    "height": 328,
+    "anchorX": 0.5591,
+    "anchorY": 0.9878
+  },
+  "characters/rio-walk": {
+    "src": "/src/assets/library/characters/rio-walk.png",
+    "width": 201,
+    "height": 318,
+    "anchorX": 0.7015,
+    "anchorY": 0.9874
+  },
+  "characters/rio-rest": {
+    "src": "/src/assets/library/characters/rio-rest.png",
+    "width": 334,
+    "height": 302,
+    "anchorX": 0.488,
+    "anchorY": 0.9868
+  },
+  "characters/luna-idle": {
+    "src": "/src/assets/library/characters/luna-idle.png",
+    "width": 191,
+    "height": 340,
+    "anchorX": 0.5602,
+    "anchorY": 0.9882
+  },
+  "characters/luna-walk": {
+    "src": "/src/assets/library/characters/luna-walk.png",
+    "width": 214,
+    "height": 342,
+    "anchorX": 0.715,
+    "anchorY": 0.9883
+  },
+  "characters/luna-rest": {
+    "src": "/src/assets/library/characters/luna-rest.png",
+    "width": 338,
+    "height": 296,
+    "anchorX": 0.503,
+    "anchorY": 0.9831
+  },
+  "decorations/bench": {
+    "src": "/src/assets/library/decorations/bench.png",
+    "width": 579,
+    "height": 411,
+    "anchorX": 0.658,
+    "anchorY": 0.9878
+  },
+  "decorations/lantern": {
+    "src": "/src/assets/library/decorations/lantern.png",
+    "width": 292,
+    "height": 470,
+    "anchorX": 0.5959,
+    "anchorY": 0.9915
+  },
+  "decorations/watering-can": {
+    "src": "/src/assets/library/decorations/watering-can.png",
+    "width": 342,
+    "height": 289,
+    "anchorX": 0.5351,
+    "anchorY": 0.9827
+  },
+  "decorations/potted-plant": {
+    "src": "/src/assets/library/decorations/potted-plant.png",
+    "width": 289,
+    "height": 356,
+    "anchorX": 0.4948,
+    "anchorY": 0.986
+  },
+  "decorations/mushroom": {
+    "src": "/src/assets/library/decorations/mushroom.png",
+    "width": 225,
+    "height": 228,
+    "anchorX": 0.4711,
+    "anchorY": 0.9781
+  },
+  "decorations/fence": {
+    "src": "/src/assets/library/decorations/fence.png",
+    "width": 531,
+    "height": 335,
+    "anchorX": 0.2241,
+    "anchorY": 0.9881
+  },
+  "vegetation/flowers-white": {
+    "src": "/src/assets/library/vegetation/flowers-white.png",
+    "width": 374,
+    "height": 277,
+    "anchorX": 0.5134,
+    "anchorY": 0.9856
+  },
+  "vegetation/flowers-pink": {
+    "src": "/src/assets/library/vegetation/flowers-pink.png",
+    "width": 413,
+    "height": 284,
+    "anchorX": 0.4722,
+    "anchorY": 0.9859
+  },
+  "rocks/mossy-rocks": {
+    "src": "/src/assets/library/rocks/mossy-rocks.png",
+    "width": 566,
+    "height": 296,
+    "anchorX": 0.5477,
+    "anchorY": 0.9865
+  },
+  "vegetation/shrub": {
+    "src": "/src/assets/library/vegetation/shrub.png",
+    "width": 471,
+    "height": 287,
+    "anchorX": 0.4947,
+    "anchorY": 0.9861
+  },
+  "vegetation/grass-large": {
+    "src": "/src/assets/library/vegetation/grass-large.png",
+    "width": 246,
+    "height": 198,
+    "anchorX": 0.5325,
+    "anchorY": 0.9798
+  },
+  "vegetation/grass-medium": {
+    "src": "/src/assets/library/vegetation/grass-medium.png",
+    "width": 140,
+    "height": 108,
+    "anchorX": 0.4929,
+    "anchorY": 0.963
+  },
+  "vegetation/grass-small": {
+    "src": "/src/assets/library/vegetation/grass-small.png",
+    "width": 95,
+    "height": 66,
+    "anchorX": 0.5158,
+    "anchorY": 0.9394
+  },
+  "vegetation/lilies": {
+    "src": "/src/assets/library/vegetation/lilies.png",
+    "width": 511,
+    "height": 308,
+    "anchorX": 0.3268,
+    "anchorY": 0.9838
+  },
+  "trees/cherry-tree": {
+    "src": "/src/assets/library/trees/cherry-tree.png",
+    "width": 1058,
+    "height": 1252,
+    "anchorX": 0.4074,
+    "anchorY": 0.9968
+  },
+  "trees/leafy-tree": {
+    "src": "/src/assets/library/trees/leafy-tree.png",
+    "width": 1062,
+    "height": 1203,
+    "anchorX": 0.4878,
+    "anchorY": 0.9967
+  }
+}

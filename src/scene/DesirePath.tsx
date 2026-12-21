@@ -1,0 +1,238 @@
+import { useEffect, useId, useRef } from 'react'
+import { pathWear } from '../data/pathProgress'
+import type { PathProgress, PathWalkReveal } from '../data/types'
+import { PATH_TEXTURES } from './assets'
+import { bindMeasurePath, PATH_D, PATH_FOOTPRINTS } from './pathGeometry'
+import { clamp, SCENE_HEIGHT, SCENE_WIDTH } from './sceneLayout'
+
+type DesirePathProps = {
+  progress: PathProgress
+  walk?: PathWalkReveal | null
+}
+
+export function DesirePath({ progress, walk = null }: DesirePathProps) {
+  const reactId = useId().replace(/:/g, '')
+  const measureRef = useRef<SVGPathElement>(null)
+  const establishedWear = pathWear(progress)
+  const reveal = clamp(progress.reveal, 0, 1)
+
+  useEffect(() => {
+    bindMeasurePath(measureRef.current)
+    return () => bindMeasurePath(null)
+  }, [])
+
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 h-full w-full overflow-hidden"
+      viewBox={`0 0 ${SCENE_WIDTH} ${SCENE_HEIGHT}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path ref={measureRef} d={PATH_D} fill="none" stroke="none" />
+
+      <PathTextures id={reactId} />
+
+      <PathWearLayer
+        id={`${reactId}-base`}
+        textureId={reactId}
+        wear={establishedWear}
+        revealStart={0}
+        revealEnd={reveal}
+      />
+
+      {walk && walk.current > walk.start ? (
+        <PathWearLayer
+          id={`${reactId}-walk`}
+          textureId={reactId}
+          wear={walk.wear}
+          revealStart={walk.start}
+          revealEnd={walk.current}
+        />
+      ) : null}
+    </svg>
+  )
+}
+
+function PathTextures({ id }: { id: string }) {
+  return (
+    <defs>
+      <pattern
+        id={`${id}-flat`}
+        patternUnits="userSpaceOnUse"
+        width="168"
+        height="168"
+      >
+        <image href={PATH_TEXTURES.flattened} width="168" height="168" />
+      </pattern>
+      <pattern
+        id={`${id}-worn`}
+        patternUnits="userSpaceOnUse"
+        width="152"
+        height="152"
+      >
+        <image href={PATH_TEXTURES.wornGrass} width="152" height="152" />
+      </pattern>
+      <pattern
+        id={`${id}-dirt`}
+        patternUnits="userSpaceOnUse"
+        width="140"
+        height="140"
+      >
+        <image href={PATH_TEXTURES.dirt} width="140" height="140" />
+      </pattern>
+    </defs>
+  )
+}
+
+function PathWearLayer({
+  id,
+  textureId,
+  wear,
+  revealStart,
+  revealEnd,
+}: {
+  id: string
+  textureId: string
+  wear: number
+  revealStart: number
+  revealEnd: number
+}) {
+  const grassRemain = 1 - wear
+  const wornWidth = 40 + wear * 22
+  const earthWidth = 10 + wear * 20
+  const holeBias = -1.55 + grassRemain * 0.5
+  const dirtBias = -1.78 + wear * 0.72
+  const footprintTone = wear > 0.5 ? '#7c6844' : '#9aa45a'
+  const start = clamp(revealStart, 0, 1)
+  const end = clamp(revealEnd, 0, 1)
+  const length = Math.max(0, end - start)
+
+  return (
+    <>
+      <defs>
+        <filter id={`${id}-holes`} x="-35%" y="-35%" width="170%" height="170%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.05"
+            numOctaves="4"
+            seed="11"
+            result="warp"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="warp"
+            scale="22"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="warped"
+          />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.09"
+            numOctaves="3"
+            seed="5"
+            result="noise"
+          />
+          <feColorMatrix in="noise" type="luminanceToAlpha" result="noiseAlpha" />
+          <feComponentTransfer in="noiseAlpha" result="threshold">
+            <feFuncA type="linear" slope="3.6" intercept={holeBias} />
+          </feComponentTransfer>
+          <feComposite in="warped" in2="threshold" operator="in" />
+        </filter>
+        <filter id={`${id}-clumps`} x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.06"
+            numOctaves="3"
+            seed="9"
+            result="noise"
+          />
+          <feColorMatrix in="noise" type="luminanceToAlpha" result="noiseAlpha" />
+          <feComponentTransfer in="noiseAlpha" result="threshold">
+            <feFuncA type="linear" slope="4.2" intercept={dirtBias} />
+          </feComponentTransfer>
+          <feComposite in="SourceGraphic" in2="threshold" operator="in" />
+          <feGaussianBlur stdDeviation="0.45" />
+        </filter>
+        <mask id={`${id}-reveal`}>
+          <path
+            d={PATH_D}
+            fill="none"
+            stroke="white"
+            strokeWidth="132"
+            strokeLinecap="round"
+            pathLength={1}
+            strokeDasharray={`${length} 1`}
+            strokeDashoffset={-start}
+          />
+        </mask>
+      </defs>
+
+      <g mask={`url(#${id}-reveal)`}>
+        <path
+          d={PATH_D}
+          fill="none"
+          stroke={`url(#${textureId}-flat)`}
+          strokeWidth={wornWidth + 26}
+          strokeLinecap="round"
+          opacity={0.5 + wear * 0.1}
+          filter={`url(#${id}-holes)`}
+          style={{ mixBlendMode: 'multiply' }}
+        />
+        <path
+          d={PATH_D}
+          fill="none"
+          stroke={`url(#${textureId}-worn)`}
+          strokeWidth={wornWidth}
+          strokeLinecap="round"
+          opacity={0.38 + wear * 0.2}
+          filter={`url(#${id}-holes)`}
+          style={{ mixBlendMode: 'multiply' }}
+        />
+        <path
+          d={PATH_D}
+          fill="none"
+          stroke="#d4dc78"
+          strokeWidth={wornWidth * 0.72}
+          strokeLinecap="round"
+          opacity={0.14 + grassRemain * 0.14}
+          filter={`url(#${id}-holes)`}
+          style={{ mixBlendMode: 'soft-light' }}
+        />
+        <path
+          d={PATH_D}
+          fill="none"
+          stroke={`url(#${textureId}-dirt)`}
+          strokeWidth={earthWidth}
+          strokeLinecap="round"
+          opacity={0.24 + wear * 0.46}
+          filter={`url(#${id}-clumps)`}
+          style={{ mixBlendMode: 'multiply' }}
+        />
+
+        {PATH_FOOTPRINTS.map((point, index) => (
+          <g
+            key={`${point.x}-${point.y}`}
+            transform={`translate(${point.x} ${point.y}) rotate(${point.angle - 90})`}
+            opacity={0.08 + wear * 0.16}
+          >
+            <ellipse
+              cx={index % 2 === 0 ? -4.2 : 4.2}
+              cy="-4.6"
+              rx="2.5"
+              ry="4.6"
+              fill={footprintTone}
+            />
+            <ellipse
+              cx={index % 2 === 0 ? 4.2 : -3.4}
+              cy="5"
+              rx="2.5"
+              ry="4.6"
+              fill={footprintTone}
+            />
+          </g>
+        ))}
+      </g>
+    </>
+  )
+}

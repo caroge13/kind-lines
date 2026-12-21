@@ -1,0 +1,278 @@
+# Kind Lines — Design Spec
+
+This document describes the current visual system and the rules a later milestone should keep.
+
+## Visual language
+
+- Soft illustrated meadow with a light storybook feel.
+- The mock target is pastel, three-quarter view, world-first.
+- Character and prop sprites are pixel-art / chibi. They sit on a painterly meadow.
+- Warm cream UI, muted purple accents, rounded panels, understated shadows.
+- Font: Nunito.
+- The world stays primary. Chrome is lightweight and secondary.
+- Tokens live in `src/index.css`.
+
+Palette in use:
+
+- cream `#f7f0e4` / panel `#fffaf3`
+- ink `#4a3d55` / soft `#7a6b78`
+- lilac `#8b72c4` / deep `#7056ad` / soft `#efe8fb`
+- meadow fallback background `#8eae58`
+
+## UI chrome
+
+Keep this layout unless the user asks to change it.
+
+- Top left: Kind Lines brand, world name
+- Top right: seeds, Invite, Settings
+- Bottom center: “I did something kind!”
+- Friend notes: bottom sheet on small screens, left panel on `sm+`
+- Kindness modal: bottom-aligned on small screens, centered on `sm+`
+- Kindness feedback: quiet message and seed reward above the CTA
+- Invite/Settings: small panel at top right
+- Onboarding, create-world, join, and status screens use the meadow backdrop and the same cream panel language
+- Escape closes overlays when a walk is not running
+- Opening one overlay closes the others
+
+Invite panel:
+
+- Short message: “Come grow a little kindness with us 🌱”
+- Shareable invite link
+- Copy Link
+- Make a new link, which rotates and revokes the previous token
+
+Settings panel:
+
+- Shows nickname and avatar
+- Explains that progress is saved in this browser
+- No account-upgrade flow yet
+
+Kindness logging is day-neutral:
+
+- Prompt: “What kind thing did you do today?”
+- Optional note, max 200 characters
+- Placeholder: “Checked in on a friend, helped someone out...”
+- “Leave a note” submits the current note, or a step with no note if the field is empty
+- “Just take a step” submits with no note
+- Ctrl/Cmd+Enter submits from the note field
+- The CTA label becomes “Walking the path…” and submit actions lock while the sequence is running
+- Failed saves reopen the modal with a short friendly error and do not deepen the path or award seeds
+- After a successful walk, one of these messages appears: “Every little step counts.”, “Another step toward a kinder world.”, “Little things make a difference.”, “The path grows with you.”
+
+Friend notes:
+
+- Show nickname, avatar thumbnail, status, and recent written notes
+- Contributions without notes deepen the path but do not appear as empty note rows
+- Empty history uses a quiet message such as “No notes yet. Quiet steps still help the path grow.”
+- Do not show seed balances, rankings, or exact contribution counts
+
+Keep celebrations quiet. No confetti or competitive scoring.
+
+## Scene architecture
+
+Logical world: **1672 × 941**.
+
+Objects are placed in world coordinates. The world is uniformly scaled to cover the viewport, then panned if needed. Do not place scene objects in raw viewport pixels.
+
+Layers, back to front:
+
+1. `meadow.png` background
+2. Dynamic SVG desire path
+3. Decorations, anchored at ground contact, sorted by `y`
+4. Friend avatars, anchored at feet, sorted by `y`
+5. UI overlays
+
+`SceneObject` and `FriendAvatar` share one rule: stored `x/y` is the feet or base, not the top-left corner.
+
+```
+left = x * worldScale - width * anchorX
+top  = y * worldScale - height * anchorY
+```
+
+Avatar display height is 132 world units, or 118 for `rest`. Width follows the sprite aspect ratio. When a sprite is flipped to face left, `anchorX` is mirrored as `1 - anchorX`.
+
+Runtime anchors live in `src/scene/assets.ts`. `src/assets/library/manifest.json` stores extractor anchors. Bench and fence currently override the manifest and use `anchorX: 0.5` so they sit visually centered.
+
+## Desire path
+
+The path is the defining visual metaphor. It is not baked into the background.
+
+Rules:
+
+- One shared curve: `PATH_D` in `src/scene/pathGeometry.ts`
+- Walking and deepening follow that same curve
+- Irregular edges, organic texture, subtle colour variation
+- Grass remains visible in and around the path
+- Wear should look like grass being worn away, not a brown line becoming more opaque
+- The curve stays in open lawn and avoids trees, rocks, pond, and other major features
+- The current curve starts at `(812, 918)` and ends at `(872, 332)` so the worn trail stays out of the distant trees
+
+`DesirePath` accepts:
+
+- `baseline` — permanent wear from cumulative kindness
+- `vibrancy` — recent activity
+- `reveal` — how far along the path is shown, 0 to 1
+- optional walk reveal — the stretch currently deepening under the walker’s feet
+
+A new meadow starts faint. Permanent baseline and recent vibrancy are derived from shared contributions. During a walk, the established path stays at the previous wear while a stronger wear follows the walker. After the walk, the full path eases to the new permanent level.
+
+Baseline and vibrancy:
+
+```
+baseline = 0.08 + (0.80 - 0.08) * (1 - exp(-count * 0.20))
+vibrancy = 0.42 * (1 - exp(-recentCount * 0.38))
+```
+
+`recentCount` is the number of contributions newer than 7 days. Older logs stop contributing to vibrancy, but baseline never decreases. This is a coarse stand-in for later time-based fading.
+
+Wear formula:
+
+```
+wear = clamp(baseline * 0.72 + vibrancy * 0.38, 0.08, 1)
+```
+
+During a walk, the footstep overlay uses:
+
+```
+freshWear = min(1, max(nextWear, previousWear + 0.16))
+```
+
+Rendering layers:
+
+1. Flattened meadow-grass halo
+2. Worn grass band
+3. Soft remaining-grass highlight
+4. Patchy earth clumps
+5. Simple paired footprint ellipses from `PATH_FOOTPRINTS`
+
+Textures in `src/assets/library/path/` are sampled from `meadow.png`:
+
+- `flattened-grass.png`
+- `worn-grass.png`
+- `dirt.png`
+
+SVG noise displacement and masks break the stroke so original lawn shows through. Walking and deepening both sample the mounted `PATH_D` with `getPointAtLength()`. The path SVG clips overflow so wear cannot paint outside the meadow.
+
+`PATH_D`:
+
+```
+M 812 918 C 786 858, 838 822, 808 768 C 774 706, 858 678, 836 616 C 812 548, 748 528, 786 468 C 828 402, 906 392, 872 332
+```
+
+## Walk animation
+
+The current user walks the path. Their rest position is their deterministic meadow slot.
+
+Sequence:
+
+1. Ease from rest to the path start
+2. Walk the full curve with the walk sprite, a small footstep bob, and a horizontal flip when the path tangent points left
+3. Pause at the path end while seeds and the encouragement appear
+4. Retrace the path, then step back to rest
+
+Current timings:
+
+- prepare: 560 ms
+- walk: 4200 ms
+- complete: 820 ms
+- return along the path: 2000 ms
+- step back to rest: 420 ms
+
+The character sheet has one walk pose per friend, not a full cycle. Extra walk frames would help a later polish pass. Avoid exaggerated bouncing or sliding.
+
+Reduced-motion skips travel and applies the deepen, seeds, and message immediately.
+
+The camera does not follow the walker. On some viewports the path start or end may sit near the edge of the initial framing.
+
+Remote members do not animate when someone else logs kindness. Other browsers see the deeper path after refresh.
+
+## Current scene contents
+
+Friends are live world members. Placement is deterministic from join order in `src/data/memberPlacement.ts`:
+
+| Slot | Ground x,y |
+|---|---|
+| 1 | 852, 748 |
+| 2 | 692, 678 |
+| 3 | 978, 612 |
+| 4 | 760, 820 |
+| 5 | 1048, 736 |
+| 6 | 588, 742 |
+| 7 | 1112, 648 |
+| 8 | 908, 668 |
+
+The first three positions were chosen so a phone crop can keep the path, header, CTA, and early friends visible. Extra members cycle through the same slots with a small offset.
+
+The current user appears idle at rest and walks during their own kindness log. Other members appear idle if seen or active within 7 days, otherwise resting. Status text stays gentle: “Standing by the path”, “Stopped by the meadow”, or “Resting in the meadow”.
+
+Decorations remain the predefined Milestone 1.5 set:
+
+| Object | Owner | Ground x,y | Scale |
+|---|---|---|---|
+| lantern | maple | 612, 612 | 0.22 |
+| mushroom | rio | 628, 792 | 0.28 |
+| bench | luna | 1168, 708 | 0.28 |
+| watering can | luna | 1096, 786 | 0.20 |
+| potted plant | maple | 1248, 648 | 0.20 |
+| fence | none | 1296, 612 | 0.22 |
+
+Do not add the standalone trees or extra vegetation on top of the painted background unless the user asks.
+
+## Assets
+
+Original files stay in `src/assets/`:
+
+| File | Size | Notes |
+|---|---|---|
+| `meadow.png` | 1672×941 RGB | Pathless illustrated meadow. Background only. |
+| `avatars.png` | 1448×1086 RGBA | Maple, Rio, Luna × idle / walk / rest |
+| `fixtures.png` | 1448×1086 RGBA | Bench, lantern, watering can, plant, mushroom, fence |
+| `meadow things.png` | 1448×1086 RGBA | Flowers, shrub, rocks, grass, lilies |
+| `tree.png` | 1086×1448 RGBA | Cherry tree |
+| `tree2.png` | 1086×1448 RGBA | Leafy tree |
+
+Sprite sheets already have transparency. Extraction crops, trims, and cleans fringe. It does not recolor the art.
+
+Extracted library:
+
+- `characters/` — 9 sprites
+- `decorations/` — 6 sprites
+- `vegetation/` — flowers, shrub, grass, lilies
+- `rocks/mossy-rocks.png`
+- `trees/` — cherry and leafy trees
+- `path/` — wear textures
+- `manifest.json` — size and extractor anchors
+
+`src/scene/assets.ts` is the runtime catalog. It currently imports the meadow, path textures, 9 character sprites, and 6 decorations. Unused extracted assets stay on disk for later.
+
+To add a sprite:
+
+1. Add or adjust a crop in `scripts/extract_sprites.py`.
+2. Run `python scripts/extract_sprites.py`.
+3. Import the PNG in `src/scene/assets.ts` with size and ground anchor.
+4. Place it with world coordinates.
+
+If extraction changes a used sprite’s size, update `assets.ts`. The runtime catalog does not read `manifest.json` automatically.
+
+Character reuse: if `characterKey` is unknown, `resolveCharacterKey()` picks maple/rio/luna from a hash of friend id.
+
+Walk sprites currently face right. Flip them when travel is leftward.
+
+## Responsiveness
+
+- Desktop: show as much of the full meadow as practical.
+- Mobile: same world, cover/pan, avatars large enough to tap.
+- Initial mobile framing keeps the path and the first meadow friends in view.
+- Header controls must stay fully on screen on narrow phones.
+- A “Drag to look around” hint appears below `md` when panning is possible.
+- On a narrow phone, early friend slots can sit close to the edge but should remain tappable.
+- The kindness panel must stay usable on small screens.
+
+## Visual limitations to respect
+
+- The path is an SVG wear treatment, not a painted trail.
+- Sprite outlines are darker and sharper than the background painting.
+- Only three unique character sets exist.
+- Walk animation uses one pose plus bob and flip.
+- Decorations are predefined, not user-placed.
+- Friend notes hide contributions that have no written note.
