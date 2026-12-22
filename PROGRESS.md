@@ -21,7 +21,8 @@ Last verified on Monday Dec 21, 2026:
 - Live Supabase project is configured with anonymous auth and the Milestone 3 migration
 - Guest onboarding, meadow creation, invite join, shared path deepen, private seeds, and friend notes work
 - `.env` exists locally and is gitignored
-- There is no git repository in this folder
+- Git repo is initialized and pushed to `origin/main` at `https://github.com/caroge13/kind-lines.git`
+- Working tree is clean on `main`
 - No feature work is half-implemented
 
 ## Completed
@@ -149,7 +150,7 @@ These are real current issues, not future-milestone gaps.
 - `src/components/chrome/SoftNotice.tsx` is unused after Invite and Settings became real panels.
 - `src/data/localWorld.ts` remains only so the old prototype key is documented and unused.
 - `src/data/player.ts` still exports `PLAYER_FRIEND_ID = 'rio'`, but the live player is the authenticated profile id.
-- There is no git repository in this folder yet.
+- Git is available; current remote is `origin` → `https://github.com/caroge13/kind-lines.git`, branch `main`.
 - `dist/` exists from local production builds and is gitignored.
 - The walk uses one pose plus bob and flip. Extra frames would make footsteps read more clearly.
 - The camera does not follow the walker, so the path start or end can sit near the edge of the initial framing on some viewports.
@@ -269,7 +270,6 @@ No feature work is half-implemented. The current source matches verified Milesto
 
 Housekeeping still open, not required for the next feature milestone:
 
-- Initialize git, if the user wants version control
 - Remove or replace unused leftovers: `SoftNotice.tsx`, `localWorld.ts` write helpers, `inspect_sprites.py`
 - Keep runtime sprite metadata in sync with the manifest
 - Consider code-splitting if the production chunk warning becomes a real concern
@@ -279,4 +279,4 @@ Housekeeping still open, not required for the next feature milestone:
 1. Read `PROJECT_SPEC.md`, `DESIGN_SPEC.md`, `PROGRESS.md`, and `SUPABASE_SETUP.md`.
 2. Confirm `.env` exists and the app opens into the shared meadow for the existing guest session.
 3. Ask the user to confirm what Milestone 4 should include. Likely candidates are the seeds shop or path fading and polish.
-4. Do not rebuild the meadow, re-extract assets, rework auth, or add Realtime unless the user asks.
+4. Work on a branch from `main` unless the user asks otherwise. Do not rebuild the meadow, re-extract assets, rework auth, or add Realtime unless the user asks.
