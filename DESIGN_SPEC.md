@@ -18,6 +18,7 @@ Palette in use:
 - ink `#4a3d55` / soft `#7a6b78`
 - lilac `#8b72c4` / deep `#7056ad` / soft `#efe8fb`
 - meadow fallback background `#8eae58`
+- active presence green `#6ea35a`
 
 ## UI chrome
 
@@ -26,7 +27,8 @@ Keep this layout unless the user asks to change it.
 - Top left: Kind Lines brand, world name
 - Top right: seeds, Invite, Settings
 - Bottom center: “I did something kind!”
-- Friend notes: bottom sheet on small screens, left panel on `sm+`
+- Friend notes: top sheet below the header on small screens, left panel on `sm+`
+- A one-member meadow shows “Just you for now. Invite a friend whenever you like.” under the world name. It does not show member counts.
 - Kindness modal: bottom-aligned on small screens, centered on `sm+`
 - Kindness feedback: quiet message and seed reward above the CTA
 - Invite/Settings: small panel at top right
@@ -38,7 +40,7 @@ Invite panel:
 
 - Short message: “Come grow a little kindness with us 🌱”
 - Shareable invite link
-- Copy Link
+- Copy Link, which becomes “Link copied” after a successful copy
 - Make a new link, which rotates and revokes the previous token
 
 Settings panel:
@@ -59,14 +61,28 @@ Kindness logging is day-neutral:
 - Failed saves reopen the modal with a short friendly error and do not deepen the path or award seeds
 - After a successful walk, one of these messages appears: “Every little step counts.”, “Another step toward a kinder world.”, “Little things make a difference.”, “The path grows with you.”
 
+Friend avatars:
+
+- Hover or keyboard focus shows the nickname chip and a small lift
+- The selected friend scales slightly and gets a gentle lilac shadow
+- Clicking a friend opens that member’s notes
+- Friends stay in the meadow whether or not they were recently active
+
 Friend notes:
 
-- Show nickname, avatar thumbnail, status, and recent written notes
+- Show nickname, current-pose avatar thumbnail, status, and recent written notes
+- Resting status uses muted ink. Active status uses green.
 - Contributions without notes deepen the path but do not appear as empty note rows
-- Empty history uses a quiet message such as “No notes yet. Quiet steps still help the path grow.”
+- Empty history uses “No notes yet. Quiet steps still help the path grow.”
+- Show at most 8 written notes, newest first
+- Long notes wrap. The notes list scrolls when it would otherwise overflow the panel.
+- Clicking outside the panel, the × button, or Escape closes it
+- On small screens the panel sits below the header so the selected avatar can stay visible
 - Do not show seed balances, rankings, or exact contribution counts
 
 Keep celebrations quiet. No confetti or competitive scoring.
+
+Do not show missed-day counters, streak warnings, or “your meadow is dying” messages.
 
 ## Scene architecture
 
@@ -114,26 +130,36 @@ Rules:
 - `reveal` — how far along the path is shown, 0 to 1
 - optional walk reveal — the stretch currently deepening under the walker’s feet
 
-A new meadow starts faint. Permanent baseline and recent vibrancy are derived from shared contributions. During a walk, the established path stays at the previous wear while a stronger wear follows the walker. After the walk, the full path eases to the new permanent level.
+A new meadow starts almost invisible. Permanent baseline and recent vibrancy are derived from shared contributions and the current time. During a walk, the established path stays at the previous look while fresher wear follows the walker. After the walk, the full path eases to the new combined level.
 
 Baseline and vibrancy:
 
 ```
-baseline = 0.08 + (0.80 - 0.08) * (1 - exp(-count * 0.20))
-vibrancy = 0.42 * (1 - exp(-recentCount * 0.38))
+baseline = 0.08 + 0.66 * (1 - exp(-count / 18))
+activityScore = sum(exp(-ageInDays / 9.5))
+vibrancy = 1 - exp(-activityScore / 3)
 ```
 
-`recentCount` is the number of contributions newer than 7 days. Older logs stop contributing to vibrancy, but baseline never decreases. This is a coarse stand-in for later time-based fading.
+Tuning parameters:
 
-Wear formula:
+- `BASELINE_K = 18` — how quickly the permanent trail establishes
+- `BASELINE_START = 0.08` / `BASELINE_RANGE = 0.66` — faint start and mature ceiling
+- `ACTIVITY_DECAY_DAYS = 9.5` — how fast recent wear softens
+- `VIBRANCY_SATURATION = 3` — how quickly same-day logs add freshness
+
+Baseline never decreases. Vibrancy fades continuously with the age of each contribution. After about 30 quiet days, the path sits close to its permanent baseline. There is no weekly reset.
+
+The renderer uses the two values separately:
+
+- baseline drives the lasting dirt core, worn-grass body, and trail definition
+- vibrancy drives flattened grass, footprints, edge contrast, and how much lawn shows through
+
+A quiet path lets grass return around the edges. It does not fade by turning a brown line transparent. A mature quiet path remains recognizable. Logging kindness restores some recent definition under the walker’s feet.
+
+Combined walk intensity:
 
 ```
-wear = clamp(baseline * 0.72 + vibrancy * 0.38, 0.08, 1)
-```
-
-During a walk, the footstep overlay uses:
-
-```
+wear = clamp(baseline * 0.78 + vibrancy * 0.28, 0.08, 0.92)
 freshWear = min(1, max(nextWear, previousWear + 0.16))
 ```
 
@@ -153,11 +179,27 @@ Textures in `src/assets/library/path/` are sampled from `meadow.png`:
 
 SVG noise displacement and masks break the stroke so original lawn shows through. Walking and deepening both sample the mounted `PATH_D` with `getPointAtLength()`. The path SVG clips overflow so wear cannot paint outside the meadow.
 
+Approximate visual ladder, calibrated in the development preview:
+
+- 0 contributions: almost invisible
+- 1 contribution: faint but noticeable trace
+- 5 contributions: emerging desire line
+- 15 contributions: recognizable trail
+- 50 contributions: well-established path
+- 100 contributions: mature path that stays natural, not a road
+
 `PATH_D`:
 
 ```
 M 812 918 C 786 858, 838 822, 808 768 C 774 706, 858 678, 836 616 C 812 548, 748 528, 786 468 C 828 402, 906 392, 872 332
 ```
+
+Development path preview:
+
+- Only during `npm run dev`, with `/?pathPreview=1`
+- Can mock contribution count, last-activity age, and a clock offset
+- Does not write logs or seeds
+- Not part of the player-facing UI
 
 ## Walk animation
 
@@ -267,12 +309,15 @@ Walk sprites currently face right. Flip them when travel is leftward.
 - A “Drag to look around” hint appears below `md` when panning is possible.
 - On a narrow phone, early friend slots can sit close to the edge but should remain tappable.
 - The kindness panel must stay usable on small screens.
+- Friend notes on small screens sit below the header and leave the kindness CTA reachable.
 
 ## Visual limitations to respect
 
 - The path is an SVG wear treatment, not a painted trail.
+- Quiet-path grass regrowth is a mask and texture treatment, not painted meadow growth.
 - Sprite outlines are darker and sharper than the background painting.
 - Only three unique character sets exist.
 - Walk animation uses one pose plus bob and flip.
 - Decorations are predefined, not user-placed.
 - Friend notes hide contributions that have no written note.
+- Friends have no ambient idle motion yet. Poses stay still unless the current user is walking.

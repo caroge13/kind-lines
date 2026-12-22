@@ -32,7 +32,9 @@ export function FriendAvatar({
       type="button"
       onClick={interactive ? onSelect : undefined}
       disabled={!interactive}
-      className="group absolute border-0 bg-transparent p-0 disabled:cursor-default"
+      className={`group absolute border-0 bg-transparent p-0 disabled:cursor-default ${
+        interactive ? 'cursor-pointer' : ''
+      }`}
       style={{
         width,
         height,
@@ -53,7 +55,7 @@ export function FriendAvatar({
           interactive
             ? 'transition duration-200 group-hover:-translate-y-1 group-focus-visible:-translate-y-1'
             : ''
-        } ${active ? 'scale-105' : ''}`}
+        } ${active ? 'scale-105 drop-shadow-[0_0_10px_rgba(139,114,196,0.45)]' : ''}`}
         style={{
           transform: `translateY(${-bob}px) scaleX(${facing})`,
         }}

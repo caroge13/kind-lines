@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { pathWear } from '../data/pathProgress'
+import { BASELINE_RANGE, BASELINE_START } from '../data/pathProgress'
 import type { PathProgress, PathWalkReveal } from '../data/types'
 import { PATH_TEXTURES } from './assets'
 import { bindMeasurePath, PATH_D, PATH_FOOTPRINTS } from './pathGeometry'
@@ -13,8 +13,10 @@ type DesirePathProps = {
 export function DesirePath({ progress, walk = null }: DesirePathProps) {
   const reactId = useId().replace(/:/g, '')
   const measureRef = useRef<SVGPathElement>(null)
-  const establishedWear = pathWear(progress)
   const reveal = clamp(progress.reveal, 0, 1)
+  const walkVibrancy = walk
+    ? Math.min(1, Math.max(progress.vibrancy, 0.58 + walk.wear * 0.34))
+    : progress.vibrancy
 
   useEffect(() => {
     bindMeasurePath(measureRef.current)
@@ -35,7 +37,8 @@ export function DesirePath({ progress, walk = null }: DesirePathProps) {
       <PathWearLayer
         id={`${reactId}-base`}
         textureId={reactId}
-        wear={establishedWear}
+        baseline={progress.baseline}
+        vibrancy={progress.vibrancy}
         revealStart={0}
         revealEnd={reveal}
       />
@@ -44,7 +47,8 @@ export function DesirePath({ progress, walk = null }: DesirePathProps) {
         <PathWearLayer
           id={`${reactId}-walk`}
           textureId={reactId}
-          wear={walk.wear}
+          baseline={progress.baseline}
+          vibrancy={walkVibrancy}
           revealStart={walk.start}
           revealEnd={walk.current}
         />
@@ -87,22 +91,35 @@ function PathTextures({ id }: { id: string }) {
 function PathWearLayer({
   id,
   textureId,
-  wear,
+  baseline,
+  vibrancy,
   revealStart,
   revealEnd,
 }: {
   id: string
   textureId: string
-  wear: number
+  baseline: number
+  vibrancy: number
   revealStart: number
   revealEnd: number
 }) {
-  const grassRemain = 1 - wear
-  const wornWidth = 40 + wear * 22
-  const earthWidth = 10 + wear * 20
-  const holeBias = -1.55 + grassRemain * 0.5
-  const dirtBias = -1.78 + wear * 0.72
-  const footprintTone = wear > 0.5 ? '#7c6844' : '#9aa45a'
+  const core = clamp(baseline, 0, 1)
+  const fresh = clamp(vibrancy, 0, 1)
+  const quiet = 1 - fresh
+  const rawEstablished = clamp((core - BASELINE_START) / BASELINE_RANGE, 0, 1)
+  const established =
+    rawEstablished <= 0 ? 0 : 0.16 + 0.84 * rawEstablished
+  const grassRemain = clamp(
+    0.34 + (1 - established) * 0.28 + quiet * 0.26,
+    0.22,
+    0.92,
+  )
+  const wornWidth = 34 + established * 16 + fresh * 4
+  const earthWidth = 4 + established * 16 + fresh * 3
+  const holeBias = -1.28 + grassRemain * 0.62
+  const dirtBias = -2.05 + established * 0.62 + fresh * 0.16
+  const footprintTone =
+    established + fresh * 0.35 > 0.48 ? '#7c6844' : '#9aa45a'
   const start = clamp(revealStart, 0, 1)
   const end = clamp(revealEnd, 0, 1)
   const length = Math.max(0, end - start)
@@ -121,7 +138,7 @@ function PathWearLayer({
           <feDisplacementMap
             in="SourceGraphic"
             in2="warp"
-            scale="22"
+            scale={20 + quiet * 6}
             xChannelSelector="R"
             yChannelSelector="G"
             result="warped"
@@ -173,9 +190,9 @@ function PathWearLayer({
           d={PATH_D}
           fill="none"
           stroke={`url(#${textureId}-flat)`}
-          strokeWidth={wornWidth + 26}
+          strokeWidth={wornWidth + 24 + fresh * 4}
           strokeLinecap="round"
-          opacity={0.5 + wear * 0.1}
+          opacity={0.1 + established * 0.28 + fresh * 0.16}
           filter={`url(#${id}-holes)`}
           style={{ mixBlendMode: 'multiply' }}
         />
@@ -185,7 +202,7 @@ function PathWearLayer({
           stroke={`url(#${textureId}-worn)`}
           strokeWidth={wornWidth}
           strokeLinecap="round"
-          opacity={0.38 + wear * 0.2}
+          opacity={0.08 + established * 0.28 + fresh * 0.1}
           filter={`url(#${id}-holes)`}
           style={{ mixBlendMode: 'multiply' }}
         />
@@ -193,9 +210,9 @@ function PathWearLayer({
           d={PATH_D}
           fill="none"
           stroke="#d4dc78"
-          strokeWidth={wornWidth * 0.72}
+          strokeWidth={wornWidth * 0.74}
           strokeLinecap="round"
-          opacity={0.14 + grassRemain * 0.14}
+          opacity={0.12 + grassRemain * 0.16}
           filter={`url(#${id}-holes)`}
           style={{ mixBlendMode: 'soft-light' }}
         />
@@ -205,7 +222,7 @@ function PathWearLayer({
           stroke={`url(#${textureId}-dirt)`}
           strokeWidth={earthWidth}
           strokeLinecap="round"
-          opacity={0.24 + wear * 0.46}
+          opacity={established * 0.5 + fresh * 0.1}
           filter={`url(#${id}-clumps)`}
           style={{ mixBlendMode: 'multiply' }}
         />
@@ -214,7 +231,7 @@ function PathWearLayer({
           <g
             key={`${point.x}-${point.y}`}
             transform={`translate(${point.x} ${point.y}) rotate(${point.angle - 90})`}
-            opacity={0.08 + wear * 0.16}
+            opacity={established * 0.06 + fresh * 0.16}
           >
             <ellipse
               cx={index % 2 === 0 ? -4.2 : 4.2}

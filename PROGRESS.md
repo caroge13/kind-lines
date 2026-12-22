@@ -8,21 +8,28 @@ Handoff for the next agent. Read `PROJECT_SPEC.md` and `DESIGN_SPEC.md` first.
 - Milestone 1.5 is complete.
 - Milestone 2, kindness logging and the interactive path, is complete.
 - Milestone 3, backend persistence and shared worlds, is complete and verified with a live Supabase Free project.
-- The user confirmed that create/join/log and the shared meadow work.
+- Milestone 4, social presence and friend interactions, is complete.
+- Milestone 5, living path progression and gentle fading, is complete.
+- The user confirmed that the current meadow works, including the Milestone 4 and 5 changes.
 - Earlier friends/notes and persistence goals were absorbed into Milestone 3.
 - Account upgrading remains deferred.
-- Do not begin the next milestone until the user confirms what it should include.
+- Do not begin Milestone 6 until the user confirms what it should include.
 - The user asked agents to consult them before major product, UX, architecture, or design decisions.
 
 Last verified on Monday Dec 21, 2026:
 
-- `npm run lint` passed
+- `npm run lint` passed, with existing informational React warnings only
+- `npm test` passed: 13 path-progression tests
 - `npm run build` passed
+- Production build still warns that the main JS chunk is larger than 500 kB
 - Live Supabase project is configured with anonymous auth and the Milestone 3 migration
 - Guest onboarding, meadow creation, invite join, shared path deepen, private seeds, and friend notes work
+- Path baseline grows with cumulative logs and recent vibrancy fades from contribution timestamps
+- Development path preview is available at `/?pathPreview=1` and is absent from production output
 - `.env` exists locally and is gitignored
-- Git repo is initialized and pushed to `origin/main` at `https://github.com/caroge13/kind-lines.git`
-- Working tree is clean on `main`
+- Git remote is `origin` → `https://github.com/caroge13/kind-lines.git`, branch `main`
+- `origin/main` includes Milestones 1–5 and these handoff docs
+- Working tree is expected to be clean on `main` after this commit
 - No feature work is half-implemented
 
 ## Completed
@@ -59,11 +66,11 @@ Last verified on Monday Dec 21, 2026:
 - Walk follows the full current `PATH_D`, then returns along the same curve
 - Path wear follows footsteps, then eases to the new permanent level
 - Permanent baseline comes from cumulative logs and does not decrease
-- Recent vibrancy comes from logs in the 7-day window
-- Private seeds use a configurable daily reward formula
+- Private seeds use a daily reward formula
 - Reduced motion skips travel and still applies deepen, seeds, and the message
 - Path curve shortened to end at `(872, 332)` so wear stays in open lawn
 - Originally persisted in `localStorage`; that local write path is now unused
+- The original 7-day vibrancy window was later replaced in Milestone 5
 
 ### Milestone 3 — Backend, persistence, and shared worlds
 
@@ -85,6 +92,28 @@ Setup fixes that landed during verification:
 - `VITE_SUPABASE_URL` must be the Project URL, not a `/rest/v1` REST URL
 - `src/lib/supabase.ts` normalizes a trailing `/rest/v1` if one is pasted by mistake
 
+### Milestone 4 — Social presence and friend interactions
+
+- Friend notes close on outside click, Escape, or the × button
+- Notes thumbnail uses the friend’s current meadow pose
+- Resting status uses muted ink. Active status stays green.
+- Long notes wrap, and the notes list scrolls inside the panel
+- On small screens, notes sit below the header so the selected avatar stays visible
+- Hover shows a nickname chip; selection adds a gentle lilac highlight
+- A one-member meadow shows “Just you for now. Invite a friend whenever you like.”
+- Ambient idle motion, extra lawn slots, and realtime were left for later
+
+### Milestone 5 — Living path progression and gentle fading
+
+- Permanent baseline uses `0.08 + 0.66 * (1 - exp(-count / 18))`
+- Recent vibrancy uses `activityScore = sum(exp(-ageInDays / 9.5))` and `vibrancy = 1 - exp(-activityScore / 3)`
+- Quiet paths keep their established core while grass returns around the edges
+- Walk deepening still reveals wear under the avatar’s footsteps
+- Path evaluation time refreshes on load, window focus, and tab visibility
+- Dev-only preview at `/?pathPreview=1` can mock counts, last-activity age, and clock offset
+- Vitest covers baseline monotonicity, decay, bounds, and timestamp consistency
+- Butterflies, petals, and other environmental extras were deferred
+
 ## Current implementation notes
 
 The app boots through `SessionProvider` and `AppGate`. Guests onboard, create or join a world, then enter `MeadowPage`.
@@ -96,19 +125,24 @@ Working interactions:
 - Join from `/join/:token`
 - See actual members in the meadow
 - Log kindness, walk the path, deepen shared wear, and earn private seeds
+- See the path remember cumulative kindness and soften after quiet days
 - Refresh restores profile, membership, logs, path, and seeds
 - Click a friend to read their persisted notes
+- Close friend notes by clicking outside, pressing Escape, or using ×
+- See a quiet invite cue when the meadow still has one member
 - Invite and Settings open real panels
 - Escape closes overlays when a walk is not running
 - Drag to pan when the scaled world is larger than the viewport
 - Without `.env`, the app shows a calm unconnected screen
+- In development, `/?pathPreview=1` can preview mock path histories
 
 Not working yet, by design:
 
 - Optional account upgrading
 - Realtime meadow updates
 - Shop and decoration placement
-- Full time-based path fading
+- Optional environmental activity effects
+- Ambient friend idle motion
 
 Milestone 2 local progress remains in `kind-lines.local-world.v1` and is not imported or deleted.
 
@@ -118,13 +152,18 @@ Milestone 2 local progress remains in `kind-lines.local-world.v1` and is not imp
 - Supabase anonymous auth and Postgres on the Free plan
 - Browser calls RPCs through `src/services/kindLinesApi.ts`
 - Schema, RLS, and secure functions live in `supabase/migrations/20261221_milestone3_shared_worlds.sql`
-- Path derivation remains in `src/data/pathProgress.ts`
+- Path derivation lives in `src/data/pathProgress.ts`
+- Path rendering lives in `src/scene/DesirePath.tsx`
+- Development path preview lives in `src/components/chrome/PathPreviewPanel.tsx`
 - Walk sequence remains in `src/scene/useKindnessSequence.ts`
 - Member placement lives in `src/data/memberPlacement.ts`
+- Friend notes UI lives in `src/components/chrome/FriendProfilePanel.tsx`
 - Predefined decorations still come from `src/data/mockWorld.ts`
 - Pending invite tokens use `sessionStorage` via `src/data/pendingInvite.ts`
 
 Contribution data is stored separately from animation state. A refresh during a walk keeps the saved contribution and seeds, and does not replay the animation or award seeds again.
+
+`get_meadow_state` currently returns every log for the current world. Path baseline uses the log count. Vibrancy uses each log’s `createdAt` and the current time. No new tables or scheduled jobs were added for fading.
 
 Important RPC surface:
 
@@ -142,7 +181,6 @@ Important RPC surface:
 
 These are real current issues, not future-milestone gaps.
 
-- Friend notes always show the idle sprite thumbnail, even if the meadow pose is walk or rest.
 - Decorations and friends are separate layers, so a friend can paint over a decoration that should be in front.
 - `MeadowScene` renders nothing until viewport metrics exist, so the first paint can flash the green body background.
 - Runtime `assets.ts` is hand-maintained and can drift from `manifest.json`. Bench and fence already override extractor `anchorX`.
@@ -150,7 +188,9 @@ These are real current issues, not future-milestone gaps.
 - `src/components/chrome/SoftNotice.tsx` is unused after Invite and Settings became real panels.
 - `src/data/localWorld.ts` remains only so the old prototype key is documented and unused.
 - `src/data/player.ts` still exports `PLAYER_FRIEND_ID = 'rio'`, but the live player is the authenticated profile id.
+- `src/data/seedRewards.ts` comments mention a local calendar day, but live rewards are enforced by `log_kindness` on a UTC day.
 - Git is available; current remote is `origin` → `https://github.com/caroge13/kind-lines.git`, branch `main`.
+- Milestone 4, Milestone 5, and the current handoff docs are on `origin/main`.
 - `dist/` exists from local production builds and is gitignored.
 - The walk uses one pose plus bob and flip. Extra frames would make footsteps read more clearly.
 - The camera does not follow the walker, so the path start or end can sit near the edge of the initial framing on some viewports.
@@ -158,10 +198,13 @@ These are real current issues, not future-milestone gaps.
 - `nearestPathProgress()` is unused by the current full-path walk.
 - Daily seed rewards use a UTC day so the server can enforce them. The client formula file remains a mirror of that logic.
 - Production build warns that the main JS chunk is larger than 500 kB. This is informational only.
+- After more than 8 members, placement reuses the 8 lawn slots with a small offset, so later avatars can sit close together.
+- Path vibrancy is recalculated on load, focus, and tab visibility. A tab left open and unfocused does not tick the fade every minute.
 
 ## Known visual and technical limitations
 
 - The path reads as worn grass, but it is still simpler than a painted desire line.
+- Quiet-path grass regrowth is a mask and texture treatment, not painted meadow growth.
 - Sprite art is sharper and darker-outlined than the meadow painting.
 - Only three unique character sets exist.
 - Standalone trees, flowers, rocks, shrubs, grass, and lilies are extracted but not placed.
@@ -172,17 +215,19 @@ These are real current issues, not future-milestone gaps.
 - `meadow.png` is about 2.8 MB. Compression can wait unless load time matters.
 - On a narrow phone, early friend slots can sit close to the edges.
 - Each kindness walk follows the full path, then the current user returns along the same curve. The full sequence is longer than the original 2–4 second walk target.
+- Friends have no ambient idle motion.
 
 ## Outstanding work
 
-Confirm the next milestone with the user before coding. The user referred to the next conversation as Milestone 4. Remaining planned product work:
+Confirm Milestone 6 with the user before coding. Remaining planned product work:
 
 - Seeds shop and user decoration placement
-- Path fading, empty/error polish, and mobile pass
 - Optional account upgrading, if requested
 - Realtime sync, only if later requested
+- Ambient idle motion or extra lawn slots, only if later requested
+- Optional environmental activity effects, if later requested
 
-Original friends/notes and persistence milestones were delivered inside Milestone 3. Do not rebuild them unless the user asks for a specific enhancement.
+Original friends/notes and persistence milestones were delivered inside Milestone 3. Milestone 4 polished the existing social loop. Milestone 5 added living path progression. Do not rebuild them unless the user asks for a specific enhancement.
 
 ## Relevant files
 
@@ -203,13 +248,14 @@ App shell:
 - `index.html`
 - `vite.config.ts`
 - `package.json`
+- `tsconfig.app.json`
 
 Scene:
 
 - `src/scene/MeadowScene.tsx` — camera, pan, layering
 - `src/scene/sceneLayout.ts` — 1672×941 cover/pan math
 - `src/scene/MeadowBackdrop.tsx`
-- `src/scene/DesirePath.tsx`
+- `src/scene/DesirePath.tsx` — baseline/vibrancy path rendering and walk overlay
 - `src/scene/pathGeometry.ts` — `PATH_D`, path sampling, walk bounds
 - `src/scene/useKindnessSequence.ts` — walk lifecycle
 - `src/scene/FriendAvatar.tsx`
@@ -225,6 +271,7 @@ UI:
 - `src/components/chrome/FriendProfilePanel.tsx`
 - `src/components/chrome/InvitePanel.tsx`
 - `src/components/chrome/SettingsPanel.tsx`
+- `src/components/chrome/PathPreviewPanel.tsx` — development only
 - `src/components/chrome/MeadowBackdropScreen.tsx`
 - `src/components/chrome/SoftNotice.tsx` — unused leftover
 - `src/components/ui/SoftPanel.tsx`
@@ -239,6 +286,8 @@ Data and backend:
 - `src/data/relativeTime.ts`
 - `src/data/mockWorld.ts`
 - `src/data/pathProgress.ts`
+- `src/data/pathProgress.test.ts`
+- `src/data/pathPreview.ts`
 - `src/data/seedRewards.ts`
 - `src/data/localWorld.ts` — unused Milestone 2 local store
 - `src/data/player.ts` — rest coordinates; leftover `PLAYER_FRIEND_ID`
@@ -266,7 +315,7 @@ Docs:
 
 ## Unfinished changes
 
-No feature work is half-implemented. The current source matches verified Milestone 3.
+No feature work is half-implemented. The current source matches Milestones 1–5, and those completed changes belong on `main`.
 
 Housekeeping still open, not required for the next feature milestone:
 
@@ -278,5 +327,6 @@ Housekeeping still open, not required for the next feature milestone:
 
 1. Read `PROJECT_SPEC.md`, `DESIGN_SPEC.md`, `PROGRESS.md`, and `SUPABASE_SETUP.md`.
 2. Confirm `.env` exists and the app opens into the shared meadow for the existing guest session.
-3. Ask the user to confirm what Milestone 4 should include. Likely candidates are the seeds shop or path fading and polish.
-4. Work on a branch from `main` unless the user asks otherwise. Do not rebuild the meadow, re-extract assets, rework auth, or add Realtime unless the user asks.
+3. Confirm that `origin/main` includes Milestones 1–5 and these handoff docs.
+4. Ask the user to confirm what Milestone 6 should include. The likely candidate is the seeds shop.
+5. Work on a branch from `main` unless the user asks otherwise. Do not rebuild the meadow, re-extract assets, rework auth, or add Realtime unless the user asks.

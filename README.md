@@ -4,7 +4,9 @@ A cozy friend-group meadow where small acts of kindness deepen a shared path.
 
 ## Current status
 
-Milestone 3 is complete: guest onboarding, shared meadows, invite links, and Supabase persistence. Kindness logging still walks the desire path, deepens the trail, and awards private seeds. The shop and decoration placement come later.
+Milestones 1–5 are complete: guest onboarding, shared meadows, invite links, friend notes, and a desire path that remembers cumulative kindness while recent wear gently fades. The shop and decoration placement come later.
+
+Development path preview: `http://localhost:5173/?pathPreview=1`.
 
 ## Setup
 

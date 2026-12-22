@@ -5,13 +5,15 @@ import { KindnessCta } from '../components/chrome/KindnessCta'
 import { KindnessFeedback } from '../components/chrome/KindnessFeedback'
 import { KindnessModal } from '../components/chrome/KindnessModal'
 import { MeadowHeader } from '../components/chrome/MeadowHeader'
+import { PathPreviewPanel } from '../components/chrome/PathPreviewPanel'
 import { SettingsPanel } from '../components/chrome/SettingsPanel'
 import { friendlyError } from '../data/errors'
 import { membersToFriends } from '../data/memberPlacement'
 import { mockWorld } from '../data/mockWorld'
-import { derivePathProgress } from '../data/pathProgress'
+import { derivePathProgress, mockContributions } from '../data/pathProgress'
+import { isPathPreviewEnabled } from '../data/pathPreview'
 import { PLAYER_REST } from '../data/player'
-import type { KindnessContribution } from '../data/types'
+import type { KindnessContribution, PathProgress } from '../data/types'
 import type { MeadowState } from '../data/worldTypes'
 import { MeadowScene } from '../scene/MeadowScene'
 import { useKindnessSequence } from '../scene/useKindnessSequence'
@@ -33,6 +35,13 @@ export function MeadowPage() {
   const [kindnessOpen, setKindnessOpen] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [evaluatedAt, setEvaluatedAt] = useState(() => Date.now())
+  const pathPreviewEnabled = isPathPreviewEnabled()
+  const [previewPath, setPreviewPath] = useState<PathProgress | null>(() =>
+    pathPreviewEnabled
+      ? derivePathProgress(mockContributions(15, 0), Date.now())
+      : null,
+  )
 
   const playerId = session.profile?.id ?? ''
   const friends = useMemo(
@@ -60,8 +69,8 @@ export function MeadowPage() {
   )
 
   const derivedPath = useMemo(
-    () => derivePathProgress(contributions),
-    [contributions],
+    () => derivePathProgress(contributions, evaluatedAt),
+    [contributions, evaluatedAt],
   )
 
   const loadMeadow = useCallback(async () => {
@@ -83,6 +92,19 @@ export function MeadowPage() {
     void loadMeadow()
   }, [loadMeadow])
 
+  useEffect(() => {
+    const refreshClock = () => setEvaluatedAt(Date.now())
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshClock()
+    }
+    window.addEventListener('focus', refreshClock)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.removeEventListener('focus', refreshClock)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [])
+
   const sceneFriends = friends.map((friend) =>
     friend.id === playerId ? { ...friend, ...view.player } : friend,
   )
@@ -91,7 +113,7 @@ export function MeadowPage() {
     sceneFriends.find((friend) => friend.id === selectedFriendId) ?? null
 
   const displayedSeeds = view.holdSeedBalance ?? meadow?.seedBalance ?? 0
-  const displayedPath = view.path ?? derivedPath
+  const displayedPath = view.path ?? previewPath ?? derivedPath
   const sequenceLocked = view.locked || saving
 
   useEffect(() => {
@@ -223,6 +245,12 @@ export function MeadowPage() {
         }}
       />
 
+      {meadow.members.length === 1 && !selectedFriendId ? (
+        <p className="pointer-events-none absolute top-[6.75rem] left-2 z-10 max-w-[18rem] rounded-2xl bg-[#fffaf3]/88 px-3 py-2 text-xs font-bold text-[#7a6b78] shadow-sm sm:top-[5.75rem] sm:left-5 sm:max-w-sm sm:text-sm">
+          Just you for now. Invite a friend whenever you like.
+        </p>
+      ) : null}
+
       <KindnessCta
         disabled={sequenceLocked}
         onClick={() => {
@@ -260,6 +288,9 @@ export function MeadowPage() {
         profile={session.profile}
         onClose={() => setSettingsOpen(false)}
       />
+      {pathPreviewEnabled ? (
+        <PathPreviewPanel onChange={setPreviewPath} />
+      ) : null}
     </main>
   )
 }
