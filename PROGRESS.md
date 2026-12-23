@@ -10,27 +10,29 @@ Handoff for the next agent. Read `PROJECT_SPEC.md` and `DESIGN_SPEC.md` first.
 - Milestone 3, backend persistence and shared worlds, is complete and verified with a live Supabase Free project.
 - Milestone 4, social presence and friend interactions, is complete.
 - Milestone 5, living path progression and gentle fading, is complete.
+- Milestone 6, seeds shop, decorations, and world customization, is implemented on `milestone-6-shop-decorations`.
+- The live Supabase project still needs `supabase/migrations/20261221_milestone6_shop_decorations.sql` before shop purchases and placement can persist.
 - The user confirmed that the current meadow works, including the Milestone 4 and 5 changes.
 - Earlier friends/notes and persistence goals were absorbed into Milestone 3.
 - Account upgrading remains deferred.
-- Do not begin Milestone 6 until the user confirms what it should include.
+- Milestone 7 is reserved for visual and UX refinements after a separate design review.
 - The user asked agents to consult them before major product, UX, architecture, or design decisions.
 
 Last verified on Monday Dec 21, 2026:
 
 - `npm run lint` passed, with existing informational React warnings only
-- `npm test` passed: 13 path-progression tests
+- `npm test` passed: 18 tests, including path progression and decoration slots
 - `npm run build` passed
 - Production build still warns that the main JS chunk is larger than 500 kB
 - Live Supabase project is configured with anonymous auth and the Milestone 3 migration
-- Guest onboarding, meadow creation, invite join, shared path deepen, private seeds, and friend notes work
+- Guest onboarding, meadow creation, invite join, shared path deepen, private seeds, friend notes, kindness logging, and the shop overlay work in the current client
+- Shop catalogue, purchases, and placement cannot persist until the Milestone 6 migration is applied
 - Path baseline grows with cumulative logs and recent vibrancy fades from contribution timestamps
 - Development path preview is available at `/?pathPreview=1` and is absent from production output
 - `.env` exists locally and is gitignored
-- Git remote is `origin` → `https://github.com/caroge13/kind-lines.git`, branch `main`
-- `origin/main` includes Milestones 1–5 and these handoff docs
-- Working tree is expected to be clean on `main` after this commit
-- No feature work is half-implemented
+- Git remote is `origin` → `https://github.com/caroge13/kind-lines.git`
+- Current work is on branch `milestone-6-shop-decorations`
+- `origin/main` still includes Milestones 1–5 and the previous handoff docs
 
 ## Completed
 
@@ -114,6 +116,17 @@ Setup fixes that landed during verification:
 - Vitest covers baseline monotonicity, decay, bounds, and timestamp consistency
 - Butterflies, petals, and other environmental extras were deferred
 
+### Milestone 6 — Seeds shop, decorations, and world customization
+
+- Header Shop button opens a cream overlay with Shop and My Items
+- Catalogue: mushroom 12, watering can 18, potted plant 24, lantern 36, fence 48, bench 60
+- Purchases deduct private seeds through `purchase_decoration`, with wallet locking and `client_request_id` retries
+- Each purchase creates a distinct owned decoration; copies are allowed
+- 22 lawn slots with size classes; placement, moving, and put-away persist in Supabase
+- Permanent scenery stays unowned and was spread across the meadow
+- Friends and decorations now share one `y` sort
+- Owners can move or put away their items; friends only see name and “Placed by …”
+
 ## Current implementation notes
 
 The app boots through `SessionProvider` and `AppGate`. Guests onboard, create or join a world, then enter `MeadowPage`.
@@ -140,9 +153,9 @@ Not working yet, by design:
 
 - Optional account upgrading
 - Realtime meadow updates
-- Shop and decoration placement
 - Optional environmental activity effects
 - Ambient friend idle motion
+- Shop persistence on the live project until the Milestone 6 migration is run
 
 Milestone 2 local progress remains in `kind-lines.local-world.v1` and is not imported or deleted.
 
@@ -151,14 +164,15 @@ Milestone 2 local progress remains in `kind-lines.local-world.v1` and is not imp
 - Vite React SPA with React Router
 - Supabase anonymous auth and Postgres on the Free plan
 - Browser calls RPCs through `src/services/kindLinesApi.ts`
-- Schema, RLS, and secure functions live in `supabase/migrations/20261221_milestone3_shared_worlds.sql`
+- Schema, RLS, and secure functions live in `supabase/migrations/20261221_milestone3_shared_worlds.sql` and `supabase/migrations/20261221_milestone6_shop_decorations.sql`
 - Path derivation lives in `src/data/pathProgress.ts`
 - Path rendering lives in `src/scene/DesirePath.tsx`
 - Development path preview lives in `src/components/chrome/PathPreviewPanel.tsx`
 - Walk sequence remains in `src/scene/useKindnessSequence.ts`
 - Member placement lives in `src/data/memberPlacement.ts`
 - Friend notes UI lives in `src/components/chrome/FriendProfilePanel.tsx`
-- Predefined decorations still come from `src/data/mockWorld.ts`
+- Permanent scenery lives in `src/data/meadowScenery.ts`
+- Shop catalogue and slots live in `src/data/decorations.ts`
 - Pending invite tokens use `sessionStorage` via `src/data/pendingInvite.ts`
 
 Contribution data is stored separately from animation state. A refresh during a walk keeps the saved contribution and seeds, and does not replay the animation or award seeds again.
@@ -176,12 +190,15 @@ Important RPC surface:
 - `get_bootstrap`
 - `get_meadow_state`
 - `log_kindness`
+- `purchase_decoration`
+- `place_decoration`
+- `put_away_decoration`
 
 ## Known bugs and rough edges
 
 These are real current issues, not future-milestone gaps.
 
-- Decorations and friends are separate layers, so a friend can paint over a decoration that should be in front.
+- Friends and decorations now share one `y` sort. Very large sprites can still overlap visually if slots are close.
 - `MeadowScene` renders nothing until viewport metrics exist, so the first paint can flash the green body background.
 - Runtime `assets.ts` is hand-maintained and can drift from `manifest.json`. Bench and fence already override extractor `anchorX`.
 - `scripts/inspect_sprites.py` is a leftover debug script, not part of the asset pipeline.
@@ -208,7 +225,7 @@ These are real current issues, not future-milestone gaps.
 - Sprite art is sharper and darker-outlined than the meadow painting.
 - Only three unique character sets exist.
 - Standalone trees, flowers, rocks, shrubs, grass, and lilies are extracted but not placed.
-- Decorations cannot be selected or moved.
+- Permanent scenery cannot be selected or moved. Shop decorations can.
 - Anonymous guests lose access if they clear browser storage or switch devices.
 - Other members see new contributions after refresh, not live.
 - Invite preview can reveal a meadow name to someone who already has a valid token. It does not reveal members, notes, or seeds.
@@ -219,9 +236,9 @@ These are real current issues, not future-milestone gaps.
 
 ## Outstanding work
 
-Confirm Milestone 6 with the user before coding. Remaining planned product work:
+Apply the Milestone 6 migration, then review the shop and placement flow. Remaining later work:
 
-- Seeds shop and user decoration placement
+- Milestone 7 visual and UX refinements
 - Optional account upgrading, if requested
 - Realtime sync, only if later requested
 - Ambient idle motion or extra lawn slots, only if later requested
@@ -315,7 +332,7 @@ Docs:
 
 ## Unfinished changes
 
-No feature work is half-implemented. The current source matches Milestones 1–5, and those completed changes belong on `main`.
+Milestone 6 client work is on `milestone-6-shop-decorations`. The live database still needs the Milestone 6 migration before purchases and placement can be verified end to end.
 
 Housekeeping still open, not required for the next feature milestone:
 
@@ -328,5 +345,5 @@ Housekeeping still open, not required for the next feature milestone:
 1. Read `PROJECT_SPEC.md`, `DESIGN_SPEC.md`, `PROGRESS.md`, and `SUPABASE_SETUP.md`.
 2. Confirm `.env` exists and the app opens into the shared meadow for the existing guest session.
 3. Confirm that `origin/main` includes Milestones 1–5 and these handoff docs.
-4. Ask the user to confirm what Milestone 6 should include. The likely candidate is the seeds shop.
-5. Work on a branch from `main` unless the user asks otherwise. Do not rebuild the meadow, re-extract assets, rework auth, or add Realtime unless the user asks.
+4. If reviewing Milestone 6, run `supabase/migrations/20261221_milestone6_shop_decorations.sql`, then test purchase, placement, move, and put-away.
+5. Do not start Milestone 7 until the user finishes that review. Do not rebuild the meadow, re-extract assets, rework auth, or add Realtime unless the user asks.

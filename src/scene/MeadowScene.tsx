@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import type { MeadowSlot, PlacedDecoration } from '../data/worldTypes'
 import type {
   DecorationPlacement,
   Friend,
@@ -6,10 +7,11 @@ import type {
   PathWalkReveal,
 } from '../data/types'
 import { getSprite } from './assets'
+import { DecorationSprite } from './DecorationSprite'
 import { DesirePath } from './DesirePath'
 import { FriendAvatar } from './FriendAvatar'
 import { MeadowBackdrop } from './MeadowBackdrop'
-import { SceneObject } from './SceneObject'
+import { PlacementMarker } from './PlacementMarker'
 import {
   clamp,
   getInitialPan,
@@ -17,30 +19,59 @@ import {
   type WorldMetrics,
 } from './sceneLayout'
 
+type PlacementPreview = {
+  assetKey: string
+  scale: number
+  x: number
+  y: number
+}
+
 type MeadowSceneProps = {
   friends: Friend[]
-  decorations: DecorationPlacement[]
+  scenery: DecorationPlacement[]
+  decorations: PlacedDecoration[]
   path: PathProgress
   walk?: PathWalkReveal | null
   selectedFriendId: string | null
+  selectedDecorationId: string | null
   playerFacing?: 1 | -1
   playerBob?: number
   playerInteractive?: boolean
+  friendsInteractive?: boolean
+  decorationsInteractive?: boolean
   playerId: string
+  placementSlots?: MeadowSlot[]
+  selectedSlotId?: string | null
+  placementPreview?: PlacementPreview | null
+  settlingDecorationId?: string | null
+  hiddenDecorationId?: string | null
   onSelectFriend: (friendId: string) => void
+  onSelectDecoration: (decorationId: string) => void
+  onSelectSlot?: (slotId: string) => void
 }
 
 export function MeadowScene({
   friends,
+  scenery,
   decorations,
   path,
   walk = null,
   selectedFriendId,
+  selectedDecorationId,
   playerFacing = 1,
   playerBob = 0,
   playerInteractive = true,
+  friendsInteractive = true,
+  decorationsInteractive = true,
   playerId,
+  placementSlots = [],
+  selectedSlotId = null,
+  placementPreview = null,
+  settlingDecorationId = null,
+  hiddenDecorationId = null,
   onSelectFriend,
+  onSelectDecoration,
+  onSelectSlot,
 }: MeadowSceneProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const hasInitializedPan = useRef(false)
@@ -136,8 +167,36 @@ export function MeadowScene({
     }
   }
 
-  const layeredFriends = [...friends].sort((a, b) => a.y - b.y)
-  const layeredDecorations = [...decorations].sort((a, b) => a.y - b.y)
+  const visibleDecorations = decorations.filter(
+    (decoration) => decoration.id !== hiddenDecorationId,
+  )
+
+  const layeredObjects = [
+    ...scenery.map((item) => ({
+      kind: 'scenery' as const,
+      y: item.y,
+      item,
+    })),
+    ...visibleDecorations.map((item) => ({
+      kind: 'decoration' as const,
+      y: item.y,
+      item,
+    })),
+    ...friends.map((item) => ({
+      kind: 'friend' as const,
+      y: item.y,
+      item,
+    })),
+    ...(placementPreview
+      ? [
+          {
+            kind: 'preview' as const,
+            y: placementPreview.y,
+            item: placementPreview,
+          },
+        ]
+      : []),
+  ].sort((a, b) => a.y - b.y)
 
   return (
     <div
@@ -159,36 +218,85 @@ export function MeadowScene({
         >
           <MeadowBackdrop />
           <DesirePath progress={path} walk={walk} />
-          {layeredDecorations.map((decoration) => (
-            <SceneObject
-              key={decoration.id}
-              asset={getSprite(decoration.assetKey)}
-              x={decoration.x}
-              y={decoration.y}
-              worldScale={metrics.scale}
-              scale={decoration.scale}
-              zIndex={Math.round(decoration.y)}
-            />
-          ))}
-          {layeredFriends.map((friend) => {
-            const isPlayer = friend.id === playerId
+          {layeredObjects.map((layer) => {
+            if (layer.kind === 'scenery') {
+              return (
+                <DecorationSprite
+                  key={layer.item.id}
+                  asset={getSprite(layer.item.assetKey)}
+                  x={layer.item.x}
+                  y={layer.item.y}
+                  worldScale={metrics.scale}
+                  scale={layer.item.scale}
+                  zIndex={Math.round(layer.item.y)}
+                />
+              )
+            }
+
+            if (layer.kind === 'decoration') {
+              return (
+                <DecorationSprite
+                  key={layer.item.id}
+                  asset={getSprite(layer.item.assetKey)}
+                  x={layer.item.x}
+                  y={layer.item.y}
+                  worldScale={metrics.scale}
+                  scale={layer.item.scale}
+                  zIndex={Math.round(layer.item.y)}
+                  interactive={decorationsInteractive}
+                  selected={layer.item.id === selectedDecorationId}
+                  settling={layer.item.id === settlingDecorationId}
+                  label={layer.item.name}
+                  onSelect={() => onSelectDecoration(layer.item.id)}
+                />
+              )
+            }
+
+            if (layer.kind === 'preview') {
+              return (
+                <DecorationSprite
+                  key="placement-preview"
+                  asset={getSprite(layer.item.assetKey)}
+                  x={layer.item.x}
+                  y={layer.item.y}
+                  worldScale={metrics.scale}
+                  scale={layer.item.scale}
+                  zIndex={Math.round(layer.item.y)}
+                  opacity={0.62}
+                />
+              )
+            }
+
+            const isPlayer = layer.item.id === playerId
             return (
               <FriendAvatar
-                key={friend.id}
-                friend={friend}
+                key={layer.item.id}
+                friend={layer.item}
                 worldScale={metrics.scale}
-                active={friend.id === selectedFriendId}
+                active={layer.item.id === selectedFriendId}
                 facing={isPlayer ? playerFacing : 1}
                 bob={isPlayer ? playerBob : 0}
-                interactive={isPlayer ? playerInteractive : true}
-                onSelect={() => onSelectFriend(friend.id)}
+                interactive={
+                  friendsInteractive && (isPlayer ? playerInteractive : true)
+                }
+                onSelect={() => onSelectFriend(layer.item.id)}
               />
             )
           })}
+          {placementSlots.map((slot) => (
+            <PlacementMarker
+              key={slot.id}
+              x={slot.x}
+              y={slot.y}
+              worldScale={metrics.scale}
+              selected={slot.id === selectedSlotId}
+              onSelect={() => onSelectSlot?.(slot.id)}
+            />
+          ))}
         </div>
       ) : null}
 
-      {canPan ? (
+      {canPan && placementSlots.length === 0 ? (
         <p className="pointer-events-none absolute bottom-[5.5rem] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#fffaf3]/80 px-3 py-1 text-xs font-bold text-[#7a6b78] shadow-sm md:hidden">
           Drag to look around
         </p>

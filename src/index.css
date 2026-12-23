@@ -36,6 +36,17 @@ textarea {
   background: #e4d7fb;
 }
 
+@keyframes kind-settle {
+  0% {
+    transform: translateY(-8px) scale(0.96);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

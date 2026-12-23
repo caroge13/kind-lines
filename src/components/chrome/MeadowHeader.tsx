@@ -5,6 +5,7 @@ type MeadowHeaderProps = {
   worldName: string
   seeds: number
   seedPulse?: boolean
+  onShop: () => void
   onInvite: () => void
   onSettings: () => void
 }
@@ -13,6 +14,7 @@ export function MeadowHeader({
   worldName,
   seeds,
   seedPulse = false,
+  onShop,
   onInvite,
   onSettings,
 }: MeadowHeaderProps) {
@@ -46,6 +48,14 @@ export function MeadowHeader({
             seeds
           </span>
         </SoftPanel>
+        <button
+          type="button"
+          onClick={onShop}
+          aria-label="Open garden shop"
+          className="rounded-full bg-[#fffaf3]/95 px-2.5 py-2 text-sm font-extrabold text-[#7056ad] shadow-[0_10px_24px_rgba(74,61,85,0.12)] sm:px-4"
+        >
+          Shop
+        </button>
         <button
           type="button"
           onClick={onInvite}

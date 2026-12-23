@@ -25,13 +25,13 @@ Palette in use:
 Keep this layout unless the user asks to change it.
 
 - Top left: Kind Lines brand, world name
-- Top right: seeds, Invite, Settings
+- Top right: seeds, Shop, Invite, Settings
 - Bottom center: “I did something kind!”
 - Friend notes: top sheet below the header on small screens, left panel on `sm+`
 - A one-member meadow shows “Just you for now. Invite a friend whenever you like.” under the world name. It does not show member counts.
 - Kindness modal: bottom-aligned on small screens, centered on `sm+`
 - Kindness feedback: quiet message and seed reward above the CTA
-- Invite/Settings: small panel at top right
+- Invite/Settings/Shop: small panel at top right
 - Onboarding, create-world, join, and status screens use the meadow backdrop and the same cream panel language
 - Escape closes overlays when a walk is not running
 - Opening one overlay closes the others
@@ -48,6 +48,25 @@ Settings panel:
 - Shows nickname and avatar
 - Explains that progress is saved in this browser
 - No account-upgrade flow yet
+
+Shop panel:
+
+- Two quiet tabs: Shop and My Items
+- Shows the private seed balance
+- Catalogue rows show the sprite, name, price, and Buy
+- Unaffordable items stay visible with Need seeds
+- Empty inventory: “You haven't collected any little treasures yet.”
+- Unplaced items can be placed. Placed items can be found or put away.
+- No refunds or resale
+
+Placement:
+
+- Choosing Place closes the shop and shows soft markers on valid empty slots
+- Tapping a marker shows a semi-transparent preview
+- Place confirms. Cancel keeps the item in inventory.
+- The kindness CTA is hidden while placing
+- Owners who tap their decoration see Move and Put away
+- Friends who tap a decoration see its name and “Placed by …”
 
 Kindness logging is day-neutral:
 
@@ -94,8 +113,8 @@ Layers, back to front:
 
 1. `meadow.png` background
 2. Dynamic SVG desire path
-3. Decorations, anchored at ground contact, sorted by `y`
-4. Friend avatars, anchored at feet, sorted by `y`
+3. Permanent scenery, placed shop decorations, and friend avatars, anchored at the ground and sorted together by `y`
+4. Placement markers while placing
 5. UI overlays
 
 `SceneObject` and `FriendAvatar` share one rule: stored `x/y` is the feet or base, not the top-left corner.
@@ -247,16 +266,18 @@ The first three positions were chosen so a phone crop can keep the path, header,
 
 The current user appears idle at rest and walks during their own kindness log. Other members appear idle if seen or active within 7 days, otherwise resting. Status text stays gentle: “Standing by the path”, “Stopped by the meadow”, or “Resting in the meadow”.
 
-Decorations remain the predefined Milestone 1.5 set:
+Permanent unowned scenery, spread across the meadow:
 
-| Object | Owner | Ground x,y | Scale |
-|---|---|---|---|
-| lantern | maple | 612, 612 | 0.22 |
-| mushroom | rio | 628, 792 | 0.28 |
-| bench | luna | 1168, 708 | 0.28 |
-| watering can | luna | 1096, 786 | 0.20 |
-| potted plant | maple | 1248, 648 | 0.20 |
-| fence | none | 1296, 612 | 0.22 |
+| Object | Ground x,y | Scale |
+|---|---|---|
+| mushroom | 448, 872 | 0.28 |
+| lantern | 468, 528 | 0.22 |
+| potted plant | 692, 418 | 0.20 |
+| bench | 1264, 492 | 0.28 |
+| watering can | 1148, 892 | 0.20 |
+| fence | 1396, 488 | 0.22 |
+
+Shop decorations use the same sprites and scales. Slot coordinates live in `src/data/decorations.ts` and the Milestone 6 migration.
 
 Do not add the standalone trees or extra vegetation on top of the painted background unless the user asks.
 
@@ -318,6 +339,7 @@ Walk sprites currently face right. Flip them when travel is leftward.
 - Sprite outlines are darker and sharper than the background painting.
 - Only three unique character sets exist.
 - Walk animation uses one pose plus bob and flip.
-- Decorations are predefined, not user-placed.
+- Shop placement uses predefined lawn slots rather than free dragging.
+- Permanent scenery stays in the meadow even after shop items are placed.
 - Friend notes hide contributions that have no written note.
 - Friends have no ambient idle motion yet. Poses stay still unless the current user is walking.
