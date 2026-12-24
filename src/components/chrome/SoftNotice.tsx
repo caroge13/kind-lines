@@ -13,7 +13,7 @@ export function SoftNotice({ open, title, body, onClose }: SoftNoticeProps) {
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="absolute inset-0 z-30 flex items-start justify-end bg-[#4a3d55]/10 p-4 pt-20"
+          className="kl-overlay absolute inset-0 z-30 flex items-start justify-end p-4 pt-20"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -33,12 +33,12 @@ export function SoftNotice({ open, title, body, onClose }: SoftNoticeProps) {
                   type="button"
                   onClick={onClose}
                   aria-label="Close notice"
-                  className="text-lg font-bold text-[#7a6b78]"
+                  className="text-lg font-bold text-ink-soft"
                 >
                   ×
                 </button>
               </div>
-              <p className="mt-2 text-sm font-semibold text-[#7a6b78]">{body}</p>
+              <p className="mt-2 text-sm font-semibold text-ink-soft">{body}</p>
             </SoftPanel>
           </motion.div>
         </motion.div>

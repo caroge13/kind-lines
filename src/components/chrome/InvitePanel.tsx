@@ -80,7 +80,7 @@ export function InvitePanel({ open, onClose }: InvitePanelProps) {
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="absolute inset-0 z-30 flex items-start justify-end bg-[#4a3d55]/10 p-4 pt-20"
+          className="kl-overlay absolute inset-0 z-30 flex items-start justify-end p-4 pt-20"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -100,12 +100,12 @@ export function InvitePanel({ open, onClose }: InvitePanelProps) {
                   type="button"
                   onClick={onClose}
                   aria-label="Close invite"
-                  className="text-lg font-bold text-[#7a6b78]"
+                  className="text-lg font-bold text-ink-soft"
                 >
                   ×
                 </button>
               </div>
-              <p className="mt-2 text-sm font-semibold text-[#7a6b78]">
+              <p className="mt-2 text-sm font-semibold text-ink-soft">
                 Come grow a little kindness with us 🌱
               </p>
               <label className="mt-3 block">
@@ -113,14 +113,14 @@ export function InvitePanel({ open, onClose }: InvitePanelProps) {
                 <input
                   readOnly
                   value={busy && !token ? 'Preparing your link…' : inviteUrl}
-                  className="w-full rounded-2xl border border-[#eadfce] bg-white/80 px-3 py-2 text-xs font-semibold text-[#4a3d55] outline-none"
+                  className="kl-field px-3 py-2 text-xs font-semibold"
                 />
               </label>
               <button
                 type="button"
                 disabled={!inviteUrl || busy}
                 onClick={() => void copyLink()}
-                className="mt-3 w-full rounded-full bg-[#efe8fb] px-4 py-2.5 text-sm font-extrabold text-[#7056ad] disabled:opacity-60"
+                className="kl-btn-soft mt-3 w-full"
               >
                 {copied ? 'Link copied' : 'Copy Link'}
               </button>
@@ -128,12 +128,12 @@ export function InvitePanel({ open, onClose }: InvitePanelProps) {
                 type="button"
                 disabled={busy}
                 onClick={() => void makeNewLink()}
-                className="mt-2 w-full rounded-full bg-[#f3eee4] px-4 py-2.5 text-sm font-extrabold text-[#4a3d55] disabled:opacity-60"
+                className="kl-btn-secondary mt-2 w-full"
               >
                 Make a new link
               </button>
               {error ? (
-                <p className="mt-2 text-xs font-semibold text-[#9a4d5c]">{error}</p>
+                <p className="mt-2 text-xs font-semibold text-danger">{error}</p>
               ) : null}
             </SoftPanel>
           </motion.div>

@@ -7,18 +7,34 @@ This document describes the current visual system and the rules a later mileston
 - Soft illustrated meadow with a light storybook feel.
 - The mock target is pastel, three-quarter view, world-first.
 - Character and prop sprites are pixel-art / chibi. They sit on a painterly meadow.
-- Warm cream UI, muted purple accents, rounded panels, understated shadows.
+- Warm cream UI, sage and moss accents, blush for speech and gentle destructive actions, rounded panels, understated warm shadows.
 - Font: Nunito.
 - The world stays primary. Chrome is lightweight and secondary.
-- Tokens live in `src/index.css`.
+- Tokens and reusable classes live in `src/index.css`.
 
 Palette in use:
 
-- cream `#f7f0e4` / panel `#fffaf3`
-- ink `#4a3d55` / soft `#7a6b78`
-- lilac `#8b72c4` / deep `#7056ad` / soft `#efe8fb`
+- cream `#f6efe3` / panel `#fff8ee` / beige `#eadcc8`
+- ink `#3d342c` / soft `#6f6258`
+- sage `#6f8b5c` / moss `#4f6843` / sage wash `#e5eedc`
+- earth `#8a6a4c` / path `#c4a07a`
+- blush `#d7a0a6` / blush wash `#f6e6e6` / danger `#8b4d58`
 - meadow fallback background `#8eae58`
-- active presence green `#6ea35a`
+- active presence sage `#6f8b5c`
+
+Button and surface roles:
+
+- Primary CTA and main actions: moss gradient with cream text
+- Header nav: cream chips; Invite uses a sage wash
+- Secondary actions: warm beige with earth text
+- Soft actions: sage wash with moss text
+- Delete, speech, and friend notes: blush wash and rose
+- Journal panels: lined cream paper for kindness logging
+- Field guide panels: sage header band for How to Play
+- Inventory slots: cream tiles with sage selection
+- Decoration menus: compact earth border
+
+`SoftPanel` variants: `panel`, `inventory`, `journal`, `guide`, `speech`, `menu`.
 
 ## UI chrome
 
@@ -27,7 +43,7 @@ Keep this layout unless the user asks to change it.
 - Top left: Kind Lines brand, world name
 - Top right: seeds, Inventory, Invite, How to Play
 - Bottom center: “I did something kind!”
-- Friend notes: top sheet below the header on small screens, left panel on `sm+`
+- Friend notes: anchored speech popup near the selected avatar, with blush border and pointer
 - A one-member meadow shows “Just you for now. Invite a friend whenever you like.” under the world name. It does not show member counts.
 - Kindness modal: bottom-aligned on small screens, centered on `sm+`
 - Kindness feedback: quiet message and seed reward above the CTA
@@ -53,24 +69,28 @@ How to Play panel:
 - Settings still shows nickname, avatar, and the browser-saved guest explanation
 - No account-upgrade flow yet
 
-Shop panel:
+Inventory panel:
 
 - Two quiet tabs: Shop and My Items
 - Shows the private seed balance
 - Catalogue rows show the sprite, name, price, and Buy
 - Unaffordable items stay visible with Need seeds
+- My Items uses a stacked grid. Identical copies share one tile with a quantity badge
 - Empty inventory: “You haven't collected any little treasures yet.”
-- Unplaced items can be placed. Placed items can be found or put away.
+- Unplaced items can be placed, including several copies in sequence. Placed items can be found, moved, or put away.
+- Owners can permanently delete unplaced copies after confirming “Let this little treasure go?”
+- Closing Inventory also dismisses an unfinished delete confirmation
 - No refunds or resale
 
 Placement:
 
-- Choosing Place closes the shop and shows soft markers on valid empty slots
+- Choosing Place closes Inventory and shows soft markers on valid empty slots
 - Tapping a marker shows a semi-transparent preview
 - Place confirms. Cancel keeps the item in inventory.
 - The kindness CTA is hidden while placing
-- Owners who tap their decoration see Move and Put away
+- Owners who tap their decoration see a compact earth-bordered menu with Move and Put away, plus Smell or Sit when the item supports it
 - Friends who tap a decoration see its name and “Placed by …”
+- The permanent potted plant and bench also open Smell or Sit menus. Other permanent scenery stays unclickable.
 
 Kindness logging is day-neutral:
 
@@ -88,20 +108,20 @@ Kindness logging is day-neutral:
 Friend avatars:
 
 - Hover or keyboard focus shows the nickname chip and a small lift
-- The selected friend scales slightly and gets a gentle lilac shadow
+- The selected friend scales slightly and gets a gentle sage shadow
 - Clicking a friend opens that member’s notes
 - Friends stay in the meadow whether or not they were recently active
 
 Friend notes:
 
 - Show nickname, current-pose avatar thumbnail, status, and recent written notes
-- Resting status uses muted ink. Active status uses green.
+- Resting status uses muted ink. Active status uses sage.
 - Contributions without notes deepen the path but do not appear as empty note rows
 - Empty history uses “No notes yet. Quiet steps still help the path grow.”
 - Show at most 8 written notes, newest first
 - Long notes wrap. The notes list scrolls when it would otherwise overflow the panel.
 - Clicking outside the panel, the × button, or Escape closes it
-- On small screens the panel sits below the header so the selected avatar can stay visible
+- The speech popup stays near the selected avatar when there is room, and remains usable on small screens
 - Do not show seed balances, rankings, or exact contribution counts
 
 Keep celebrations quiet. No confetti or competitive scoring.
@@ -118,9 +138,10 @@ Layers, back to front:
 
 1. `meadow.png` background
 2. Dynamic SVG desire path
-3. Permanent scenery, placed shop decorations, and friend avatars, anchored at the ground and sorted together by `y`
-4. Placement markers while placing
-5. UI overlays
+3. Falling petals and drifting butterflies
+4. Permanent scenery, placed shop decorations, and friend avatars, anchored at the ground and sorted together by `y`
+5. Placement markers while placing
+6. UI overlays
 
 `DecorationSprite`, `SceneObject`, and `FriendAvatar` share one rule: stored `x/y` is the feet or base, not the top-left corner. Runtime rendering uses `DecorationSprite` for scenery and shop items. `SceneObject` remains in the repo but is unused by the current meadow.
 
@@ -227,26 +248,27 @@ Development path preview:
 
 ## Walk animation
 
-The current user walks the path. Their rest position is their deterministic meadow slot.
+The current user walks the path. The walk starts from wherever the player is currently standing: the lawn slot on first load, or the previous exit rest after a kindness walk.
 
 Sequence:
 
-1. Ease from rest to the path start
-2. Walk the full curve with the walk sprite, a small footstep bob, and a horizontal flip when the path tangent points left
-3. Pause at the path end while seeds and the encouragement appear
-4. Retrace the path, then step back to rest
+1. Ease from the current stand to the nearer path end
+2. Walk the full curve with a two-frame walk cycle, a small footstep bob, and a horizontal flip when travel is leftward
+3. Pause at the far path end while seeds and the encouragement appear
+4. Step off the far end to an open rest spot, avoiding the path and nearby obstacles
+
+The walk does not retrace the path back to the original lawn slot.
 
 Current timings:
 
-- prepare: 560 ms
-- walk: 4200 ms
-- complete: 820 ms
-- return along the path: 2000 ms
-- step back to rest: 420 ms
+- prepare: 520 ms
+- walk: 4000 ms
+- complete: 780 ms
+- step off the path: 520 ms
 
-The character sheet has one walk pose per friend, not a full cycle. Extra walk frames would help a later polish pass. Avoid exaggerated bouncing or sliding.
+After the walk, the player stays at that exit rest until the next kindness log or a page refresh. Refresh restores the deterministic lawn slot.
 
-Reduced-motion skips travel and applies the deepen, seeds, and message immediately.
+Reduced-motion skips travel and applies the deepen, seeds, message, and exit rest immediately.
 
 The camera does not follow the walker. On some viewports the path start or end may sit near the edge of the initial framing.
 
@@ -269,7 +291,7 @@ Friends are live world members. Placement is deterministic from join order in `s
 
 The first three positions were chosen so a phone crop can keep the path, header, CTA, and early friends visible. Extra members cycle through the same slots with a small offset.
 
-The current user appears idle at rest and walks during their own kindness log. Other members appear idle if seen or active within 7 days, otherwise resting. Status text stays gentle: “Standing by the path”, “Stopped by the meadow”, or “Resting in the meadow”.
+The current user appears idle at their current stand and walks during their own kindness log. Other members appear idle if seen or active within 7 days, otherwise resting. Status text stays gentle: “Standing by the path”, “Stopped by the meadow”, or “Resting in the meadow”.
 
 Permanent unowned scenery, spread across the meadow:
 
@@ -284,7 +306,40 @@ Permanent unowned scenery, spread across the meadow:
 
 Shop decorations use the same sprites and scales. There are 22 lawn slots: 8 small, 8 medium, and 6 large. Slot coordinates live in `src/data/decorations.ts` and the Milestone 6 migration. Keep those two lists in sync.
 
-Permanent scenery is not clickable. Shop decorations are clickable. During placement, friend and decoration clicks are disabled, the kindness CTA is hidden, and the mobile pan hint is hidden.
+Shop catalogue and prices:
+
+| Item | Price |
+|---|---|
+| mushroom | 12 |
+| lavender | 14 |
+| pink flowers | 14 |
+| white flowers | 14 |
+| mossy rock | 16 |
+| sunflower | 16 |
+| hydrangea | 18 |
+| watering can | 18 |
+| garden signpost | 22 |
+| potted plant | 24 |
+| flowering shrub | 26 |
+| garden shrub | 28 |
+| birdbath | 34 |
+| lantern | 36 |
+| fence | 48 |
+| bench | 60 |
+
+Smellable items: potted plant, lavender, sunflower, hydrangea, flowering shrub, pink flowers, and white flowers. Sit target: bench.
+
+During placement, friend and decoration clicks are disabled, the kindness CTA is hidden, and the mobile pan hint is hidden.
+
+Meadow life:
+
+- Maple, Rio, and Luna have lean, smell, and sit poses in addition to idle, walk, walk-2, and rest
+- The current player can smell compatible flowers or plants, or sit on a bench, from the object menu
+- Idle friends and the current player may occasionally do the same interactions on their own, then return to their rest spots
+- Interactions pause during kindness walks, placement, and open panels
+- A few cherry petals fall near the left blossoms, and one or two butterflies drift across the lawn
+- Placed plants and flowers sway very slightly
+- Reduced motion hides petals, butterflies, sway, and ambient walks; a chosen Smell or Sit still appears briefly without travel
 
 Do not add the standalone trees or extra vegetation on top of the painted background unless the user asks.
 
@@ -300,25 +355,27 @@ Original files stay in `src/assets/`:
 | `meadow things.png` | 1448×1086 RGBA | Flowers, shrub, rocks, grass, lilies |
 | `tree.png` | 1086×1448 RGBA | Cherry tree |
 | `tree2.png` | 1086×1448 RGBA | Leafy tree |
+| `kind_lines_m7_extra_assets/` | isolated RGBA PNGs | Walk-2 frames, extra decorations, ambient sprites, idle-only Cedar / Ivy / Theo |
 
 Sprite sheets already have transparency. Extraction crops, trims, and cleans fringe. It does not recolor the art.
 
 Extracted library:
 
-- `characters/` — 9 sprites
-- `decorations/` — 6 sprites
+- `characters/` — idle, walk, walk-2, rest, lean, smell, and sit for Maple, Rio, and Luna
+- `decorations/` — original fixtures plus the approved shop extras
+- `ambient/` — 3 cherry petals and 2 butterfly poses
 - `vegetation/` — flowers, shrub, grass, lilies
 - `rocks/mossy-rocks.png`
 - `trees/` — cherry and leafy trees
 - `path/` — wear textures
 - `manifest.json` — size and extractor anchors
 
-`src/scene/assets.ts` is the runtime catalog. It currently imports the meadow, path textures, 9 character sprites, and 6 decorations. Unused extracted assets stay on disk for later.
+`src/scene/assets.ts` is the runtime catalog. It imports the meadow, path textures, character poses, shop decorations, and ambient sprites. Unused extracted assets stay on disk for later. Cedar, Ivy, and Theo remain idle-only and stay out of onboarding.
 
 To add a sprite:
 
-1. Add or adjust a crop in `scripts/extract_sprites.py`.
-2. Run `python scripts/extract_sprites.py`.
+1. Add or adjust a crop in `scripts/extract_sprites.py`, or drop a cleaned isolated PNG into the library.
+2. Run `python scripts/extract_sprites.py` when using the extractor.
 3. Import the PNG in `src/scene/assets.ts` with size and ground anchor.
 4. Place it with world coordinates.
 
@@ -337,8 +394,8 @@ Walk sprites currently face right. Flip them when travel is leftward.
 - A “Drag to look around” hint appears below `md` when panning is possible.
 - On a narrow phone, early friend slots can sit close to the edge but should remain tappable.
 - The kindness panel must stay usable on small screens.
-- Friend notes on small screens sit below the header and leave the kindness CTA reachable.
-- The shop panel must fit on a phone. Placement must work by tapping markers, without hover.
+- Friend notes stay near the selected avatar and leave the kindness CTA reachable.
+- The Inventory panel must fit on a phone. Placement must work by tapping markers, without hover.
 - During placement, the kindness CTA stays hidden so it does not cover the meadow.
 
 ## Visual limitations to respect
@@ -347,8 +404,10 @@ Walk sprites currently face right. Flip them when travel is leftward.
 - Quiet-path grass regrowth is a mask and texture treatment, not painted meadow growth.
 - Sprite outlines are darker and sharper than the background painting.
 - Only three unique character sets exist.
-- Walk animation uses one pose plus bob and flip.
+- Walk animation uses two frames plus bob and flip.
 - Shop placement uses predefined lawn slots rather than free dragging.
 - Permanent scenery stays in the meadow even after shop items are placed.
 - Friend notes hide contributions that have no written note.
-- Friends have no ambient idle motion yet. Poses stay still unless the current user is walking.
+- Friends have no continuous idle cycle. They stay in pose unless a short smell or sit interaction is running.
+- Sit poses face the viewer, while the bench is drawn in three-quarter view, so seating is aligned by offset rather than a bench-matched sit drawing.
+- After a kindness walk, the player stays at the far-end rest until refresh. Other browsers do not see that stand position.

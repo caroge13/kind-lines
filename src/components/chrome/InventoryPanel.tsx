@@ -57,6 +57,10 @@ export function InventoryPanel({
   const selected = stacks.find((stack) => stack.itemId === selectedItemId) ?? null
   const canAffordAny = catalog.some((item) => seeds >= item.price)
 
+  if (!open && confirmDelete) {
+    setConfirmDelete(false)
+  }
+
   const selectStack = (stack: InventoryStack) => {
     setSelectedItemId(stack.itemId)
     setPlaceCount(1)
@@ -68,7 +72,7 @@ export function InventoryPanel({
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="absolute inset-0 z-30 flex items-start justify-end bg-[#4a3d55]/10 p-3 pt-20 sm:p-4 sm:pt-20"
+          className="kl-overlay absolute inset-0 z-30 flex items-start justify-end p-3 pt-20 sm:p-4 sm:pt-20"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -81,11 +85,11 @@ export function InventoryPanel({
             onClick={(event) => event.stopPropagation()}
             className="flex max-h-[min(38rem,calc(100vh-6.5rem))] w-full max-w-md flex-col"
           >
-            <SoftPanel className="relative flex min-h-0 flex-1 flex-col p-4">
+            <SoftPanel variant="inventory" className="relative flex min-h-0 flex-1 flex-col p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-base font-extrabold">Inventory</h2>
-                  <p className="mt-1 text-sm font-semibold text-[#7a6b78]">
+                  <p className="mt-1 text-sm font-semibold text-ink-soft">
                     {seeds} seeds
                   </p>
                 </div>
@@ -93,7 +97,7 @@ export function InventoryPanel({
                   type="button"
                   onClick={onClose}
                   aria-label="Close inventory"
-                  className="text-lg font-bold text-[#7a6b78]"
+                  className="text-lg font-bold text-ink-soft"
                 >
                   ×
                 </button>
@@ -106,22 +110,14 @@ export function InventoryPanel({
                     setTab('shop')
                     setConfirmDelete(false)
                   }}
-                  className={`rounded-full px-3 py-2 text-sm font-extrabold ${
-                    tab === 'shop'
-                      ? 'bg-[#efe8fb] text-[#7056ad]'
-                      : 'bg-[#f3eee4] text-[#4a3d55]'
-                  }`}
+                  className={tab === 'shop' ? 'kl-tab kl-tab-active' : 'kl-tab'}
                 >
                   Shop
                 </button>
                 <button
                   type="button"
                   onClick={() => setTab('items')}
-                  className={`rounded-full px-3 py-2 text-sm font-extrabold ${
-                    tab === 'items'
-                      ? 'bg-[#efe8fb] text-[#7056ad]'
-                      : 'bg-[#f3eee4] text-[#4a3d55]'
-                  }`}
+                  className={tab === 'items' ? 'kl-tab kl-tab-active' : 'kl-tab'}
                 >
                   My Items
                 </button>
@@ -129,7 +125,7 @@ export function InventoryPanel({
 
               <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
                 {!shopReady ? (
-                  <p className="text-sm font-semibold text-[#7a6b78]">
+                  <p className="text-sm font-semibold text-ink-soft">
                     The garden shop is not ready yet. Please try again after setup.
                   </p>
                 ) : tab === 'shop' ? (
@@ -140,7 +136,7 @@ export function InventoryPanel({
                       return (
                         <li
                           key={item.id}
-                          className="flex items-center gap-3 rounded-2xl bg-white/70 px-2.5 py-2"
+                          className="kl-slot flex items-center gap-3 rounded-2xl px-2.5 py-2"
                         >
                           <img
                             src={sprite.src}
@@ -149,7 +145,7 @@ export function InventoryPanel({
                           />
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-extrabold">{item.name}</p>
-                            <p className="text-xs font-bold text-[#7a6b78]">
+                            <p className="text-xs font-bold text-ink-soft">
                               {item.price} seeds
                             </p>
                           </div>
@@ -166,7 +162,7 @@ export function InventoryPanel({
                                 }
                               })
                             }}
-                            className="rounded-full bg-[#efe8fb] px-3 py-1.5 text-xs font-extrabold text-[#7056ad] disabled:opacity-55"
+                            className="kl-btn-soft px-3 py-1.5 text-xs"
                           >
                             {busyItemId === item.id
                               ? 'Buying…'
@@ -179,7 +175,7 @@ export function InventoryPanel({
                     })}
                   </ul>
                 ) : stacks.length === 0 ? (
-                  <p className="text-sm font-semibold text-[#7a6b78]">
+                  <p className="text-sm font-semibold text-ink-soft">
                     You haven't collected any little treasures yet.
                   </p>
                 ) : (
@@ -194,9 +190,7 @@ export function InventoryPanel({
                             type="button"
                             onClick={() => selectStack(stack)}
                             className={`relative flex min-h-[5.5rem] flex-col items-center justify-end rounded-2xl px-1.5 py-2 ${
-                              selectedStack
-                                ? 'bg-[#efe8fb] ring-2 ring-[#8b72c4]/50'
-                                : 'bg-white/70 hover:bg-white'
+                              selectedStack ? 'kl-slot-selected' : 'kl-slot hover:bg-panel'
                             }`}
                           >
                             <img
@@ -207,7 +201,7 @@ export function InventoryPanel({
                             <span className="mt-1 line-clamp-2 text-center text-[11px] font-extrabold leading-tight">
                               {stack.name}
                             </span>
-                            <span className="absolute top-1.5 right-1.5 rounded-full bg-[#fffaf3] px-1.5 py-0.5 text-[10px] font-extrabold text-[#7056ad] shadow-sm">
+                            <span className="absolute top-1.5 right-1.5 rounded-full bg-panel px-1.5 py-0.5 text-[10px] font-extrabold text-moss shadow-sm">
                               ×{stack.total}
                             </span>
                           </button>
@@ -232,7 +226,7 @@ export function InventoryPanel({
                         onAskDelete={() => setConfirmDelete(true)}
                       />
                     ) : (
-                      <p className="text-sm font-semibold text-[#7a6b78]">
+                      <p className="text-sm font-semibold text-ink-soft">
                         Choose a treasure to see what you can do with it.
                       </p>
                     )}
@@ -241,24 +235,24 @@ export function InventoryPanel({
               </div>
 
               {tab === 'shop' && catalog.length > 0 && !canAffordAny ? (
-                <p className="mt-2 text-xs font-semibold text-[#7a6b78]">
+                <p className="mt-2 text-xs font-semibold text-ink-soft">
                   A few more seeds and this one's yours!
                 </p>
               ) : null}
               {message ? (
-                <p className="mt-2 text-xs font-bold text-[#6ea35a]">{message}</p>
+                <p className="mt-2 text-xs font-bold text-sage">{message}</p>
               ) : null}
               {error ? (
-                <p className="mt-2 text-xs font-semibold text-[#9a4d5c]">{error}</p>
+                <p className="mt-2 text-xs font-semibold text-danger">{error}</p>
               ) : null}
 
               {confirmDelete && selected ? (
-                <div className="absolute inset-0 z-10 flex items-end rounded-[28px] bg-[#4a3d55]/20 p-3 sm:items-center">
-                  <div className="w-full rounded-[24px] bg-[#fffaf3] p-4 shadow-lg">
+                <div className="kl-overlay-strong absolute inset-0 z-10 flex items-end rounded-[28px] p-3 sm:items-center">
+                  <div className="w-full rounded-[22px] border border-blush/50 bg-panel p-4 shadow-lg">
                     <h3 className="text-base font-extrabold">
                       Let this little treasure go?
                     </h3>
-                    <p className="mt-2 text-sm font-semibold text-[#7a6b78]">
+                    <p className="mt-2 text-sm font-semibold text-ink-soft">
                       {deleteCount > 1
                         ? `These ${deleteCount} items will disappear from your garden and inventory. Your seeds won't be refunded.`
                         : "This item will disappear from your garden and inventory. Your seeds won't be refunded."}
@@ -267,7 +261,7 @@ export function InventoryPanel({
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(false)}
-                        className="flex-1 rounded-full bg-[#f3eee4] px-3 py-2 text-sm font-extrabold text-[#4a3d55]"
+                        className="kl-btn-secondary flex-1"
                       >
                         Keep it
                       </button>
@@ -283,7 +277,7 @@ export function InventoryPanel({
                             }
                           })
                         }}
-                        className="flex-1 rounded-full bg-[#f6e6e6] px-3 py-2 text-sm font-extrabold text-[#9a4d5c] disabled:opacity-55"
+                        className="kl-btn-danger flex-1"
                       >
                         {busy ? 'Letting go…' : 'Let it go'}
                       </button>
@@ -329,12 +323,12 @@ function StackDetails({
   const safeDelete = clampQuantity(deleteCount, stack.total)
 
   return (
-    <div className="rounded-2xl bg-white/80 p-3">
+    <div className="rounded-2xl border border-beige/80 bg-cream/80 p-3">
       <div className="flex items-center gap-3">
         <img src={sprite.src} alt="" className="h-14 w-14 object-contain" />
         <div>
           <p className="text-sm font-extrabold">{stack.name}</p>
-          <p className="text-xs font-bold text-[#7a6b78]">
+          <p className="text-xs font-bold text-ink-soft">
             {stack.total} owned · {stack.placed.length} placed ·{' '}
             {stack.available.length} ready
           </p>
@@ -355,7 +349,7 @@ function StackDetails({
             type="button"
             disabled={busy}
             onClick={onPlace}
-            className="mt-2 w-full rounded-full bg-[#efe8fb] px-3 py-2 text-sm font-extrabold text-[#7056ad] disabled:opacity-55"
+            className="kl-btn-soft mt-2 w-full"
           >
             Place
           </button>
@@ -364,13 +358,13 @@ function StackDetails({
 
       {stack.placed.length > 0 ? (
         <div className="mt-3 space-y-2">
-          <p className="text-xs font-extrabold text-[#7a6b78]">In the meadow</p>
+          <p className="text-xs font-extrabold text-ink-soft">In the meadow</p>
           {stack.placed.map((item, index) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-2 rounded-2xl bg-[#f7f0e4] px-2.5 py-2"
+              className="flex items-center justify-between gap-2 rounded-2xl bg-beige/55 px-2.5 py-2"
             >
-              <p className="text-xs font-bold text-[#4a3d55]">
+              <p className="text-xs font-bold text-ink">
                 {stack.name} {stack.placed.length > 1 ? index + 1 : ''}
               </p>
               <div className="flex gap-1">
@@ -396,7 +390,7 @@ function StackDetails({
           type="button"
           disabled={busy}
           onClick={onAskDelete}
-          className="mt-2 w-full rounded-full bg-[#f6e6e6] px-3 py-2 text-sm font-extrabold text-[#9a4d5c] disabled:opacity-55"
+          className="kl-btn-danger mt-2 w-full"
         >
           Delete
         </button>
@@ -418,7 +412,7 @@ function QuantityRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <p className="text-xs font-bold text-[#7a6b78]">{label}</p>
+      <p className="text-xs font-bold text-ink-soft">{label}</p>
       <div className="flex items-center gap-1">
         <TinyButton
           disabled={value <= 1}
@@ -452,7 +446,7 @@ function TinyButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="rounded-full bg-[#efe8fb] px-2 py-1 text-[11px] font-extrabold text-[#7056ad] disabled:opacity-50"
+      className="kl-btn-soft px-2 py-1 text-[11px]"
     >
       {children}
     </button>

@@ -1,4 +1,4 @@
-export type AvatarPose = 'idle' | 'walk' | 'rest'
+export type AvatarPose = 'idle' | 'walk' | 'rest' | 'lean' | 'smell' | 'sit'
 
 export type CharacterKey = 'maple' | 'rio' | 'luna'
 
@@ -19,6 +19,10 @@ export type Friend = {
   x: number
   y: number
   notes: KindnessNote[]
+  facing?: 1 | -1
+  bob?: number
+  walkFrame?: number
+  sortY?: number
 }
 
 export type PathProgress = {

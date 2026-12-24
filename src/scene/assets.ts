@@ -1,15 +1,29 @@
 import mapleIdle from '../assets/library/characters/maple-idle.png'
+import mapleLean from '../assets/library/characters/maple-lean.png'
 import mapleRest from '../assets/library/characters/maple-rest.png'
+import mapleSit from '../assets/library/characters/maple-sit.png'
+import mapleSmell from '../assets/library/characters/maple-smell.png'
 import mapleWalk from '../assets/library/characters/maple-walk.png'
 import mapleWalk2 from '../assets/library/characters/maple-walk-2.png'
 import rioIdle from '../assets/library/characters/rio-idle.png'
+import rioLean from '../assets/library/characters/rio-lean.png'
 import rioRest from '../assets/library/characters/rio-rest.png'
+import rioSit from '../assets/library/characters/rio-sit.png'
+import rioSmell from '../assets/library/characters/rio-smell.png'
 import rioWalk from '../assets/library/characters/rio-walk.png'
 import rioWalk2 from '../assets/library/characters/rio-walk-2.png'
 import lunaIdle from '../assets/library/characters/luna-idle.png'
+import lunaLean from '../assets/library/characters/luna-lean.png'
 import lunaRest from '../assets/library/characters/luna-rest.png'
+import lunaSit from '../assets/library/characters/luna-sit.png'
+import lunaSmell from '../assets/library/characters/luna-smell.png'
 import lunaWalk from '../assets/library/characters/luna-walk.png'
 import lunaWalk2 from '../assets/library/characters/luna-walk-2.png'
+import butterflyFold from '../assets/library/ambient/butterfly-fold.png'
+import butterflyOpen from '../assets/library/ambient/butterfly-open.png'
+import petal01 from '../assets/library/ambient/petal-01.png'
+import petal02 from '../assets/library/ambient/petal-02.png'
+import petal03 from '../assets/library/ambient/petal-03.png'
 import bench from '../assets/library/decorations/bench.png'
 import fence from '../assets/library/decorations/fence.png'
 import lantern from '../assets/library/decorations/lantern.png'
@@ -49,19 +63,34 @@ export const PATH_TEXTURES = {
   wornGrass: wornGrassTexture,
 }
 
+export const AMBIENT_SPRITES = {
+  butterflyOpen,
+  butterflyFold,
+  petals: [petal01, petal02, petal03],
+} as const
+
 export const SPRITES = {
   'characters/maple-idle': sprite('characters/maple-idle', mapleIdle, 196, 303, 0.6173, 0.9868),
   'characters/maple-walk': sprite('characters/maple-walk', mapleWalk, 211, 302, 0.7488, 0.9868),
   'characters/maple-walk-2': sprite('characters/maple-walk-2', mapleWalk2, 98, 146, 0.4676, 0.9658),
   'characters/maple-rest': sprite('characters/maple-rest', mapleRest, 302, 265, 0.4934, 0.9811),
+  'characters/maple-lean': sprite('characters/maple-lean', mapleLean, 204, 313, 0.3382, 0.9872),
+  'characters/maple-smell': sprite('characters/maple-smell', mapleSmell, 218, 289, 0.3349, 0.9862),
+  'characters/maple-sit': sprite('characters/maple-sit', mapleSit, 210, 327, 0.7762, 0.9878),
   'characters/rio-idle': sprite('characters/rio-idle', rioIdle, 186, 328, 0.5591, 0.9878),
   'characters/rio-walk': sprite('characters/rio-walk', rioWalk, 201, 318, 0.7015, 0.9874),
   'characters/rio-walk-2': sprite('characters/rio-walk-2', rioWalk2, 102, 164, 0.5146, 0.9756),
   'characters/rio-rest': sprite('characters/rio-rest', rioRest, 334, 302, 0.488, 0.9868),
+  'characters/rio-lean': sprite('characters/rio-lean', rioLean, 198, 319, 0.3384, 0.9875),
+  'characters/rio-smell': sprite('characters/rio-smell', rioSmell, 225, 309, 0.2978, 0.9871),
+  'characters/rio-sit': sprite('characters/rio-sit', rioSit, 179, 328, 0.7486, 0.9848),
   'characters/luna-idle': sprite('characters/luna-idle', lunaIdle, 191, 340, 0.5602, 0.9882),
   'characters/luna-walk': sprite('characters/luna-walk', lunaWalk, 214, 342, 0.715, 0.9883),
   'characters/luna-walk-2': sprite('characters/luna-walk-2', lunaWalk2, 109, 156, 0.4339, 0.9744),
   'characters/luna-rest': sprite('characters/luna-rest', lunaRest, 338, 296, 0.503, 0.9831),
+  'characters/luna-lean': sprite('characters/luna-lean', lunaLean, 209, 309, 0.3828, 0.9871),
+  'characters/luna-smell': sprite('characters/luna-smell', lunaSmell, 222, 290, 0.3288, 0.9862),
+  'characters/luna-sit': sprite('characters/luna-sit', lunaSit, 192, 318, 0.7396, 0.9874),
   'decorations/bench': sprite('decorations/bench', bench, 579, 411, 0.5, 0.9878),
   'decorations/fence': sprite('decorations/fence', fence, 531, 335, 0.5, 0.9881),
   'decorations/lantern': sprite('decorations/lantern', lantern, 292, 470, 0.5959, 0.9915),
@@ -89,16 +118,25 @@ const CHARACTER_SPRITES: Record<string, Record<AvatarPose, SpriteKey>> = {
     idle: 'characters/maple-idle',
     walk: 'characters/maple-walk',
     rest: 'characters/maple-rest',
+    lean: 'characters/maple-lean',
+    smell: 'characters/maple-smell',
+    sit: 'characters/maple-sit',
   },
   rio: {
     idle: 'characters/rio-idle',
     walk: 'characters/rio-walk',
     rest: 'characters/rio-rest',
+    lean: 'characters/rio-lean',
+    smell: 'characters/rio-smell',
+    sit: 'characters/rio-sit',
   },
   luna: {
     idle: 'characters/luna-idle',
     walk: 'characters/luna-walk',
     rest: 'characters/luna-rest',
+    lean: 'characters/luna-lean',
+    smell: 'characters/luna-smell',
+    sit: 'characters/luna-sit',
   },
 }
 

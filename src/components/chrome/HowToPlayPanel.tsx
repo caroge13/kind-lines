@@ -31,7 +31,7 @@ export function HowToPlayPanel({
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="absolute inset-0 z-30 flex items-start justify-end bg-[#4a3d55]/10 p-3 pt-20 sm:p-4 sm:pt-20"
+          className="kl-overlay absolute inset-0 z-30 flex items-start justify-end p-3 pt-20 sm:p-4 sm:pt-20"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -44,39 +44,41 @@ export function HowToPlayPanel({
             onClick={(event) => event.stopPropagation()}
             className="flex max-h-[min(38rem,calc(100vh-6.5rem))] w-full max-w-sm flex-col"
           >
-            <SoftPanel className="relative flex min-h-0 flex-1 flex-col overflow-hidden p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  {view === 'settings' ? (
-                    <button
-                      type="button"
-                      onClick={() => setView('guide')}
-                      className="text-xs font-extrabold text-[#7056ad]"
-                    >
-                      ← How to Play
-                    </button>
-                  ) : (
-                    <p className="text-[11px] font-extrabold tracking-wide text-[#8b72c4] uppercase">
-                      Field guide
-                    </p>
-                  )}
-                  <h2 className="mt-1 text-base font-extrabold">
-                    {view === 'settings' ? 'Settings' : 'How to Play'}
-                  </h2>
+            <SoftPanel variant="guide" className="relative flex min-h-0 flex-1 flex-col">
+              <div className="bg-sage-wash px-4 pt-4 pb-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    {view === 'settings' ? (
+                      <button
+                        type="button"
+                        onClick={() => setView('guide')}
+                        className="text-xs font-extrabold text-moss"
+                      >
+                        ← How to Play
+                      </button>
+                    ) : (
+                      <p className="text-[11px] font-extrabold tracking-wide text-moss uppercase">
+                        Field guide
+                      </p>
+                    )}
+                    <h2 className="mt-1 text-base font-extrabold">
+                      {view === 'settings' ? 'Settings' : 'How to Play'}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label={
+                      view === 'settings' ? 'Close settings' : 'Close how to play'
+                    }
+                    className="text-lg font-bold text-ink-soft"
+                  >
+                    ×
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label={
-                    view === 'settings' ? 'Close settings' : 'Close how to play'
-                  }
-                  className="text-lg font-bold text-[#7a6b78]"
-                >
-                  ×
-                </button>
               </div>
 
-              <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
+              <div className="mt-3 min-h-0 flex-1 overflow-y-auto px-4 pr-5">
                 {view === 'settings' ? (
                   <SettingsDetails profile={profile} spriteSrc={sprite?.src} />
                 ) : (
@@ -88,7 +90,7 @@ export function HowToPlayPanel({
                 <button
                   type="button"
                   onClick={() => setView('settings')}
-                  className="mt-3 self-start text-xs font-extrabold text-[#7a6b78] underline decoration-[#d9cde8] underline-offset-2"
+                  className="mx-4 mt-3 mb-4 self-start text-xs font-extrabold text-ink-soft underline decoration-beige underline-offset-2"
                 >
                   Settings
                 </button>
@@ -103,14 +105,14 @@ export function HowToPlayPanel({
 
 function GuideDetails() {
   return (
-    <div className="space-y-4 text-sm font-semibold text-[#4a3d55]">
+    <div className="space-y-4 pb-2 text-sm font-semibold text-ink">
       <section>
         <h3 className="text-sm font-extrabold">What are Kind Lines?</h3>
-        <p className="mt-1 text-[#7a6b78]">
+        <p className="mt-1 text-ink-soft">
           Kind Lines is inspired by desire paths: the little trails that form
           when people keep walking across grass.
         </p>
-        <p className="mt-2 text-[#7a6b78]">
+        <p className="mt-2 text-ink-soft">
           Every time you do something kind, your avatar walks the meadow’s
           shared path. As more friends contribute, the path becomes more
           established. The freshest footprints may fade, but your collective
@@ -120,7 +122,7 @@ function GuideDetails() {
 
       <section>
         <h3 className="text-sm font-extrabold">How to play</h3>
-        <ol className="mt-1 list-decimal space-y-1 pl-5 text-[#7a6b78]">
+        <ol className="mt-1 list-decimal space-y-1 pl-5 text-ink-soft">
           <li>Do something kind in real life.</li>
           <li>Log it with one tap.</li>
           <li>Watch your avatar deepen the path.</li>
@@ -129,13 +131,13 @@ function GuideDetails() {
         </ol>
       </section>
 
-      <section className="rounded-2xl bg-[#f7f0e4] px-3 py-3">
+      <section className="rounded-2xl bg-cream px-3 py-3">
         <h3 className="text-sm font-extrabold">A little extra</h3>
-        <p className="mt-1 text-[#7a6b78]">
+        <p className="mt-1 text-ink-soft">
           If you leave a little note about your kind act, you’ll earn 50% more
           seeds as a thank-you for reflecting. Notes are always optional!
         </p>
-        <ul className="mt-2 space-y-1 text-[#7a6b78]">
+        <ul className="mt-2 space-y-1 text-ink-soft">
           <li>You may log more than one kind act in a day.</li>
           <li>Seed rewards grow smaller after the first few logs each day.</li>
           <li>Notes are visible to friends in the meadow.</li>
@@ -164,13 +166,13 @@ function SettingsDetails({
           />
           <div>
             <p className="text-sm font-extrabold">{profile.nickname}</p>
-            <p className="text-xs font-bold text-[#7a6b78]">
+            <p className="text-xs font-bold text-ink-soft">
               Saved in this browser
             </p>
           </div>
         </div>
       ) : null}
-      <p className="mt-3 text-sm font-semibold text-[#7a6b78]">
+      <p className="mt-3 pb-4 text-sm font-semibold text-ink-soft">
         Your nickname, avatar, and meadow progress stay with this browser.
         Clearing site data starts a new guest visit.
       </p>

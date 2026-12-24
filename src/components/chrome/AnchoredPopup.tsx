@@ -17,6 +17,7 @@ type AnchoredPopupProps = {
   prefer?: PopupPrefer
   widthClassName?: string
   labelledBy: string
+  tone?: 'speech' | 'menu'
   onClose: () => void
   children: ReactNode
 }
@@ -30,6 +31,7 @@ export function AnchoredPopup({
   prefer = 'above',
   widthClassName = 'w-[min(20rem,calc(100vw-1.5rem))]',
   labelledBy,
+  tone = 'speech',
   onClose,
   children,
 }: AnchoredPopupProps) {
@@ -92,8 +94,13 @@ export function AnchoredPopup({
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             onClick={(event) => event.stopPropagation()}
           >
-            {layout ? <PopupPointer layout={layout} /> : null}
-            <SoftPanel className="relative flex max-h-[min(28rem,calc(100dvh-11rem))] min-h-0 flex-col overflow-hidden p-4">
+            {layout ? <PopupPointer layout={layout} tone={tone} /> : null}
+            <SoftPanel
+              variant={tone}
+              className={`relative flex max-h-[min(28rem,calc(100dvh-11rem))] min-h-0 flex-col overflow-hidden ${
+                tone === 'menu' ? 'p-3' : 'p-4'
+              }`}
+            >
               {children}
             </SoftPanel>
           </motion.div>
@@ -118,14 +125,18 @@ function anchorPoint(
 
 function PopupPointer({
   layout,
+  tone,
 }: {
   layout: {
     pointerSide: 'top' | 'right' | 'bottom' | 'left'
     pointerOffset: number
   }
+  tone: 'speech' | 'menu'
 }) {
   const base =
-    'pointer-events-none absolute h-3 w-3 rotate-45 border border-white/75 bg-[#fffaf3]/92'
+    tone === 'speech'
+      ? 'pointer-events-none absolute h-3 w-3 rotate-45 border border-blush/80 bg-panel/96'
+      : 'pointer-events-none absolute h-3 w-3 rotate-45 border border-earth/25 bg-panel/96'
 
   if (layout.pointerSide === 'bottom') {
     return (

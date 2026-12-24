@@ -20,7 +20,8 @@ export function FriendProfilePanel({
     if (friend) closeRef.current?.focus()
   }, [friend])
 
-  const worldHeight = friend?.pose === 'rest' ? 118 : 132
+  const worldHeight =
+    friend?.pose === 'rest' || friend?.pose === 'sit' ? 118 : 132
 
   return (
     <AnchoredPopup
@@ -40,7 +41,7 @@ export function FriendProfilePanel({
             type="button"
             onClick={onClose}
             aria-label="Close friend notes"
-            className="absolute top-3 right-3 text-lg font-bold text-[#7a6b78]"
+            className="absolute top-3 right-3 text-lg font-bold text-ink-soft"
           >
             ×
           </button>
@@ -59,14 +60,14 @@ export function FriendProfilePanel({
               </h2>
               <p
                 className={`text-sm font-bold ${
-                  friend.pose === 'rest' ? 'text-[#7a6b78]' : 'text-[#6ea35a]'
+                  friend.pose === 'rest' ? 'text-ink-soft' : 'text-sage'
                 }`}
               >
                 {friend.status}
               </p>
             </div>
           </div>
-          <h3 className="mt-4 text-sm font-extrabold text-[#7a6b78]">
+          <h3 className="mt-4 text-sm font-extrabold text-ink-soft">
             Recent kindnesses
           </h3>
           {friend.notes.length > 0 ? (
@@ -74,17 +75,17 @@ export function FriendProfilePanel({
               {friend.notes.map((note) => (
                 <li
                   key={note.id}
-                  className="rounded-2xl bg-white/80 px-3 py-2"
+                  className="rounded-2xl border border-blush/35 bg-blush-wash/55 px-3 py-2"
                 >
                   <p className="break-words text-sm font-semibold">{note.text}</p>
-                  <p className="mt-1 text-xs font-bold text-[#7a6b78]">
+                  <p className="mt-1 text-xs font-bold text-ink-soft">
                     {note.when}
                   </p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-sm font-semibold text-[#7a6b78]">
+            <p className="mt-2 text-sm font-semibold text-ink-soft">
               No notes yet. Quiet steps still help the path grow.
             </p>
           )}

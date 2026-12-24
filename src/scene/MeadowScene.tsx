@@ -8,11 +8,16 @@ import type {
   PathWalkReveal,
 } from '../data/types'
 import { getSprite } from './assets'
+import { AmbientLife } from './AmbientLife'
 import { DecorationSprite } from './DecorationSprite'
 import { DesirePath } from './DesirePath'
 import { FriendAvatar } from './FriendAvatar'
 import { MeadowBackdrop } from './MeadowBackdrop'
 import { PlacementMarker } from './PlacementMarker'
+import {
+  interactionKindForAsset,
+  sceneryInteractionName,
+} from '../data/meadowInteractions'
 import {
   clamp,
   getInitialPan,
@@ -47,8 +52,10 @@ type MeadowSceneProps = {
   placementPreview?: PlacementPreview | null
   settlingDecorationId?: string | null
   hiddenDecorationId?: string | null
+  ambientEnabled?: boolean
   onSelectFriend: (friendId: string) => void
   onSelectDecoration: (decorationId: string) => void
+  onSelectScenery?: (sceneryId: string) => void
   onSelectSlot?: (slotId: string) => void
   onCameraChange?: (camera: MeadowCamera) => void
 }
@@ -73,8 +80,10 @@ export function MeadowScene({
   placementPreview = null,
   settlingDecorationId = null,
   hiddenDecorationId = null,
+  ambientEnabled = true,
   onSelectFriend,
   onSelectDecoration,
+  onSelectScenery,
   onSelectSlot,
   onCameraChange,
 }: MeadowSceneProps) {
@@ -236,6 +245,10 @@ export function MeadowScene({
           <DesirePath progress={path} walk={walk} />
           {layeredObjects.map((layer) => {
             if (layer.kind === 'scenery') {
+              const sceneryInteractive =
+                Boolean(onSelectScenery) &&
+                decorationsInteractive &&
+                interactionKindForAsset(layer.item.assetKey) !== null
               return (
                 <DecorationSprite
                   key={layer.item.id}
@@ -245,6 +258,15 @@ export function MeadowScene({
                   worldScale={metrics.scale}
                   scale={layer.item.scale}
                   zIndex={Math.round(layer.item.y)}
+                  interactive={sceneryInteractive}
+                  selected={layer.item.id === selectedDecorationId}
+                  sway={isPlantAsset(layer.item.assetKey)}
+                  label={
+                    sceneryInteractive
+                      ? sceneryInteractionName(layer.item)
+                      : undefined
+                  }
+                  onSelect={() => onSelectScenery?.(layer.item.id)}
                 />
               )
             }
@@ -262,6 +284,7 @@ export function MeadowScene({
                   interactive={decorationsInteractive}
                   selected={layer.item.id === selectedDecorationId}
                   settling={layer.item.id === settlingDecorationId}
+                  sway={isPlantAsset(layer.item.assetKey)}
                   label={layer.item.name}
                   onSelect={() => onSelectDecoration(layer.item.id)}
                 />
@@ -290,9 +313,11 @@ export function MeadowScene({
                 friend={layer.item}
                 worldScale={metrics.scale}
                 active={layer.item.id === selectedFriendId}
-                facing={isPlayer ? playerFacing : 1}
-                bob={isPlayer ? playerBob : 0}
-                walkFrame={isPlayer ? playerWalkFrame : 0}
+                facing={layer.item.facing ?? (isPlayer ? playerFacing : 1)}
+                bob={layer.item.bob ?? (isPlayer ? playerBob : 0)}
+                walkFrame={
+                  layer.item.walkFrame ?? (isPlayer ? playerWalkFrame : 0)
+                }
                 interactive={
                   friendsInteractive && (isPlayer ? playerInteractive : true)
                 }
@@ -310,14 +335,33 @@ export function MeadowScene({
               onSelect={() => onSelectSlot?.(slot.id)}
             />
           ))}
+          {ambientEnabled ? (
+            <AmbientLife
+              worldScale={metrics.scale}
+              compact={viewport.width < 720}
+            />
+          ) : null}
         </div>
       ) : null}
 
       {canPan && placementSlots.length === 0 ? (
-        <p className="pointer-events-none absolute bottom-[5.5rem] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#fffaf3]/80 px-3 py-1 text-xs font-bold text-[#7a6b78] shadow-sm md:hidden">
+        <p className="pointer-events-none absolute bottom-[5.5rem] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-panel/80 px-3 py-1 text-xs font-bold text-ink-soft shadow-sm md:hidden">
           Drag to look around
         </p>
       ) : null}
     </div>
+  )
+}
+
+function isPlantAsset(assetKey: string) {
+  return (
+    assetKey === 'decorations/potted-plant' ||
+    assetKey === 'decorations/lavender' ||
+    assetKey === 'decorations/sunflower' ||
+    assetKey === 'decorations/hydrangea' ||
+    assetKey === 'decorations/flowering-shrub' ||
+    assetKey === 'vegetation/flowers-pink' ||
+    assetKey === 'vegetation/flowers-white' ||
+    assetKey === 'vegetation/shrub'
   )
 }

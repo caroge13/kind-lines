@@ -41,7 +41,7 @@ export function PathPreviewPanel({ onChange }: PathPreviewPanelProps) {
         onClick={() => {
           setOpen(true)
         }}
-        className="absolute bottom-24 left-3 z-40 rounded-full bg-[#fffaf3]/95 px-3 py-2 text-xs font-extrabold text-[#7056ad] shadow-sm"
+        className="kl-nav absolute bottom-24 left-3 z-40 px-3 py-2 text-xs"
       >
         Path preview
       </button>
@@ -53,8 +53,8 @@ export function PathPreviewPanel({ onChange }: PathPreviewPanelProps) {
       <SoftPanel className="p-3">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-xs font-extrabold text-[#7056ad]">Dev path preview</p>
-            <p className="text-[11px] font-semibold text-[#7a6b78]">
+            <p className="text-xs font-extrabold text-moss">Dev path preview</p>
+            <p className="text-[11px] font-semibold text-ink-soft">
               Mock history only. Real logs and seeds stay unchanged.
             </p>
           </div>
@@ -63,14 +63,14 @@ export function PathPreviewPanel({ onChange }: PathPreviewPanelProps) {
             onClick={() => {
               setOpen(false)
             }}
-            className="text-sm font-bold text-[#7a6b78]"
+            className="text-sm font-bold text-ink-soft"
             aria-label="Close path preview"
           >
             ×
           </button>
         </div>
 
-        <p className="mt-3 text-[11px] font-extrabold text-[#7a6b78]">
+        <p className="mt-3 text-[11px] font-extrabold text-ink-soft">
           Contributions
         </p>
         <div className="mt-1 flex flex-wrap gap-1">
@@ -87,7 +87,7 @@ export function PathPreviewPanel({ onChange }: PathPreviewPanelProps) {
           ))}
         </div>
 
-        <p className="mt-3 text-[11px] font-extrabold text-[#7a6b78]">
+        <p className="mt-3 text-[11px] font-extrabold text-ink-soft">
           Last activity
         </p>
         <div className="mt-1 flex flex-wrap gap-1">
@@ -104,7 +104,7 @@ export function PathPreviewPanel({ onChange }: PathPreviewPanelProps) {
           ))}
         </div>
 
-        <label className="mt-3 block text-[11px] font-extrabold text-[#7a6b78]">
+        <label className="mt-3 block text-[11px] font-extrabold text-ink-soft">
           Clock +{clockOffsetDays}d
           <input
             type="range"
@@ -176,7 +176,7 @@ function PreviewChip({
       type="button"
       onClick={onClick}
       className={`rounded-full px-2 py-1 text-[11px] font-extrabold ${
-        active ? 'bg-[#efe8fb] text-[#7056ad]' : 'bg-[#f3eee4] text-[#4a3d55]'
+        active ? 'bg-sage-wash text-moss' : 'bg-beige text-ink'
       }`}
     >
       {label}

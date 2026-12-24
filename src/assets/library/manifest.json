@@ -243,5 +243,103 @@
     "height": 150,
     "anchorX": 0.5,
     "anchorY": 0.9667
+  },
+  "characters/maple-lean": {
+    "src": "/src/assets/library/characters/maple-lean.png",
+    "width": 204,
+    "height": 313,
+    "anchorX": 0.3382,
+    "anchorY": 0.9872
+  },
+  "characters/maple-smell": {
+    "src": "/src/assets/library/characters/maple-smell.png",
+    "width": 218,
+    "height": 289,
+    "anchorX": 0.3349,
+    "anchorY": 0.9862
+  },
+  "characters/maple-sit": {
+    "src": "/src/assets/library/characters/maple-sit.png",
+    "width": 210,
+    "height": 327,
+    "anchorX": 0.7762,
+    "anchorY": 0.9878
+  },
+  "characters/rio-lean": {
+    "src": "/src/assets/library/characters/rio-lean.png",
+    "width": 198,
+    "height": 319,
+    "anchorX": 0.3384,
+    "anchorY": 0.9875
+  },
+  "characters/rio-smell": {
+    "src": "/src/assets/library/characters/rio-smell.png",
+    "width": 225,
+    "height": 309,
+    "anchorX": 0.2978,
+    "anchorY": 0.9871
+  },
+  "characters/rio-sit": {
+    "src": "/src/assets/library/characters/rio-sit.png",
+    "width": 179,
+    "height": 328,
+    "anchorX": 0.7486,
+    "anchorY": 0.9848
+  },
+  "characters/luna-lean": {
+    "src": "/src/assets/library/characters/luna-lean.png",
+    "width": 209,
+    "height": 309,
+    "anchorX": 0.3828,
+    "anchorY": 0.9871
+  },
+  "characters/luna-smell": {
+    "src": "/src/assets/library/characters/luna-smell.png",
+    "width": 222,
+    "height": 290,
+    "anchorX": 0.3288,
+    "anchorY": 0.9862
+  },
+  "characters/luna-sit": {
+    "src": "/src/assets/library/characters/luna-sit.png",
+    "width": 192,
+    "height": 318,
+    "anchorX": 0.7396,
+    "anchorY": 0.9874
+  },
+  "ambient/butterfly-open": {
+    "src": "/src/assets/library/ambient/butterfly-open.png",
+    "width": 94,
+    "height": 89,
+    "anchorX": 0.3511,
+    "anchorY": 0.9551
+  },
+  "ambient/butterfly-fold": {
+    "src": "/src/assets/library/ambient/butterfly-fold.png",
+    "width": 102,
+    "height": 86,
+    "anchorX": 0.3333,
+    "anchorY": 0.9535
+  },
+  "ambient/petal-01": {
+    "src": "/src/assets/library/ambient/petal-01.png",
+    "width": 70,
+    "height": 67,
+    "anchorX": 0.4,
+    "anchorY": 0.9403
+  },
+  "ambient/petal-02": {
+    "src": "/src/assets/library/ambient/petal-02.png",
+    "width": 56,
+    "height": 47,
+    "anchorX": 0.4286,
+    "anchorY": 0.8936
+  },
+  "ambient/petal-03": {
+    "src": "/src/assets/library/ambient/petal-03.png",
+    "width": 60,
+    "height": 66,
+    "anchorX": 0.3333,
+    "anchorY": 0.9394
   }
 }

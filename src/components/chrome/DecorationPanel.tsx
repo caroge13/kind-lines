@@ -3,14 +3,23 @@ import type { PlacedDecoration } from '../../data/worldTypes'
 import { getSprite } from '../../scene/assets'
 import { AnchoredPopup } from './AnchoredPopup'
 
+type InspectedDecoration = Pick<
+  PlacedDecoration,
+  'id' | 'name' | 'assetKey' | 'scale' | 'x' | 'y'
+> & {
+  ownerNickname?: string
+}
+
 type DecorationPanelProps = {
-  decoration: PlacedDecoration | null
+  decoration: InspectedDecoration | null
   camera: MeadowCamera | null
   owned: boolean
   busy?: boolean
+  interactLabel?: string | null
   onClose: () => void
   onMove: () => void
   onPutAway: () => void
+  onInteract?: () => void
 }
 
 export function DecorationPanel({
@@ -18,9 +27,11 @@ export function DecorationPanel({
   camera,
   owned,
   busy = false,
+  interactLabel = null,
   onClose,
   onMove,
   onPutAway,
+  onInteract,
 }: DecorationPanelProps) {
   const sprite = decoration ? getSprite(decoration.assetKey) : null
   const worldHeight =
@@ -36,6 +47,7 @@ export function DecorationPanel({
       prefer="beside"
       widthClassName="w-[min(16.5rem,calc(100vw-1.5rem))]"
       labelledBy="decoration-title"
+      tone="menu"
       onClose={onClose}
     >
       {decoration ? (
@@ -45,28 +57,40 @@ export function DecorationPanel({
               <h2 id="decoration-title" className="text-base font-extrabold">
                 {decoration.name}
               </h2>
-              <p className="mt-1 text-sm font-semibold text-[#7a6b78]">
+              <p className="mt-1 text-sm font-semibold text-ink-soft">
                 {owned
                   ? 'Your little meadow treasure'
-                  : `Placed by ${decoration.ownerNickname}`}
+                  : decoration.ownerNickname
+                    ? `Placed by ${decoration.ownerNickname}`
+                    : 'A quiet meadow fixture'}
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close decoration"
-              className="text-lg font-bold text-[#7a6b78]"
+              className="text-lg font-bold text-ink-soft"
             >
               ×
             </button>
           </div>
+          {interactLabel && onInteract ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onInteract}
+              className="kl-btn-soft mt-3 w-full"
+            >
+              {interactLabel}
+            </button>
+          ) : null}
           {owned ? (
             <div className="mt-3 flex gap-2">
               <button
                 type="button"
                 disabled={busy}
                 onClick={onMove}
-                className="flex-1 rounded-full bg-[#efe8fb] px-3 py-2 text-sm font-extrabold text-[#7056ad] disabled:opacity-60"
+                className="kl-btn-soft flex-1"
               >
                 Move
               </button>
@@ -74,7 +98,7 @@ export function DecorationPanel({
                 type="button"
                 disabled={busy}
                 onClick={onPutAway}
-                className="flex-1 rounded-full bg-[#f3eee4] px-3 py-2 text-sm font-extrabold text-[#4a3d55] disabled:opacity-60"
+                className="kl-btn-secondary flex-1"
               >
                 Put away
               </button>

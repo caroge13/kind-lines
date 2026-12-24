@@ -12,6 +12,12 @@ import { HowToPlayPanel } from '../components/chrome/HowToPlayPanel'
 import { InventoryPanel } from '../components/chrome/InventoryPanel'
 import { availableSlotsForItem } from '../data/decorations'
 import { friendlyError } from '../data/errors'
+import {
+  collectInteractionTargets,
+  interactionKindForAsset,
+  interactionLabel,
+  sceneryInteractionName,
+} from '../data/meadowInteractions'
 import { MEADOW_SCENERY } from '../data/meadowScenery'
 import { membersToFriends } from '../data/memberPlacement'
 import { derivePathProgress, mockContributions } from '../data/pathProgress'
@@ -22,6 +28,7 @@ import type { MeadowState, OwnedDecoration } from '../data/worldTypes'
 import { getSprite } from '../scene/assets'
 import { MeadowScene } from '../scene/MeadowScene'
 import { useKindnessSequence } from '../scene/useKindnessSequence'
+import { useMeadowLife } from '../scene/useMeadowLife'
 import type { WalkObstacle } from '../scene/walkPlan'
 import { useSession } from '../session/SessionProvider'
 import {
@@ -174,22 +181,62 @@ export function MeadowPage() {
     }
   }, [placementBusy, saving, view.locked])
 
-  const sceneFriends = friends.map((friend) =>
-    friend.id === playerId ? { ...friend, ...view.player } : friend,
+  const sequenceLocked = view.locked || saving
+  const interactionTargets = useMemo(
+    () => collectInteractionTargets(meadow?.placedDecorations ?? []),
+    [meadow?.placedDecorations],
   )
+  const lifePaused =
+    sequenceLocked ||
+    Boolean(placement) ||
+    kindnessOpen ||
+    inviteOpen ||
+    helpOpen ||
+    shopOpen ||
+    Boolean(selectedFriendId)
+  const life = useMeadowLife({
+    paused: lifePaused,
+    playerId,
+    playerHome: { x: playerRest.x, y: playerRest.y },
+    friends,
+    targets: interactionTargets,
+  })
+
+  const sceneFriends = friends.map((friend) => {
+    const base =
+      friend.id === playerId ? { ...friend, ...view.player } : friend
+    const live = sequenceLocked ? undefined : life.presence[friend.id]
+    return live ? { ...base, ...live } : base
+  })
 
   const selectedFriend =
     sceneFriends.find((friend) => friend.id === selectedFriendId) ?? null
-  const selectedDecoration =
+  const selectedPlaced =
     meadow?.placedDecorations.find(
       (decoration) => decoration.id === selectedDecorationId,
     ) ?? null
+  const selectedScenery =
+    MEADOW_SCENERY.find((item) => item.id === selectedDecorationId) ?? null
+  const selectedDecoration = selectedPlaced
+    ? selectedPlaced
+    : selectedScenery && interactionKindForAsset(selectedScenery.assetKey)
+      ? {
+          id: selectedScenery.id,
+          name: sceneryInteractionName(selectedScenery),
+          assetKey: selectedScenery.assetKey,
+          scale: selectedScenery.scale,
+          x: selectedScenery.x,
+          y: selectedScenery.y,
+        }
+      : null
+  const selectedInteraction = selectedDecoration
+    ? interactionKindForAsset(selectedDecoration.assetKey)
+    : null
   const placingItem =
     meadow?.inventory.find((item) => item.id === placement?.ownedIds[0]) ?? null
 
   const displayedSeeds = view.holdSeedBalance ?? meadow?.seedBalance ?? 0
   const displayedPath = view.path ?? previewPath ?? derivedPath
-  const sequenceLocked = view.locked || saving
   const shopReady = Boolean(meadow?.catalog.length && meadow.slots.length)
 
   const occupiedSlotIds = (meadow?.placedDecorations ?? []).map(
@@ -515,6 +562,7 @@ export function MeadowPage() {
         hiddenDecorationId={
           placement?.moving ? (placement.ownedIds[0] ?? null) : null
         }
+        ambientEnabled={!placement}
         onSelectFriend={(friendId) => {
           if (sequenceLocked || placement) return
           closeOverlays()
@@ -524,6 +572,11 @@ export function MeadowPage() {
           if (sequenceLocked || placement) return
           closeOverlays()
           setSelectedDecorationId(decorationId)
+        }}
+        onSelectScenery={(sceneryId) => {
+          if (sequenceLocked || placement) return
+          closeOverlays()
+          setSelectedDecorationId(sceneryId)
         }}
         onSelectSlot={(slotId) => {
           if (!placement || placementBusy) return
@@ -557,7 +610,7 @@ export function MeadowPage() {
       />
 
       {meadow.members.length === 1 && !selectedFriendId && !placement ? (
-        <p className="pointer-events-none absolute top-[6.75rem] left-2 z-10 max-w-[18rem] rounded-2xl bg-[#fffaf3]/88 px-3 py-2 text-xs font-bold text-[#7a6b78] shadow-sm sm:top-[5.75rem] sm:left-5 sm:max-w-sm sm:text-sm">
+        <p className="pointer-events-none absolute top-[6.75rem] left-2 z-10 max-w-[18rem] rounded-2xl bg-panel/88 px-3 py-2 text-xs font-bold text-ink-soft shadow-sm sm:top-[5.75rem] sm:left-5 sm:max-w-sm sm:text-sm">
           Just you for now. Invite a friend whenever you like.
         </p>
       ) : null}
@@ -599,16 +652,24 @@ export function MeadowPage() {
       <DecorationPanel
         decoration={selectedDecoration}
         camera={camera}
-        owned={selectedDecoration?.ownerId === playerId}
+        owned={selectedPlaced?.ownerId === playerId}
         busy={placementBusy}
+        interactLabel={
+          selectedInteraction ? interactionLabel(selectedInteraction) : null
+        }
         onClose={() => setSelectedDecorationId(null)}
         onMove={() => {
-          if (!selectedDecoration) return
-          beginPlacement(selectedDecoration.id, true)
+          if (!selectedPlaced) return
+          beginPlacement(selectedPlaced.id, true)
         }}
         onPutAway={() => {
-          if (!selectedDecoration) return
-          void putAway(selectedDecoration.id)
+          if (!selectedPlaced) return
+          void putAway(selectedPlaced.id)
+        }}
+        onInteract={() => {
+          if (!selectedDecoration || !playerId) return
+          setSelectedDecorationId(null)
+          life.startInteraction(playerId, selectedDecoration.id)
         }}
       />
       <InvitePanel open={inviteOpen} onClose={() => setInviteOpen(false)} />

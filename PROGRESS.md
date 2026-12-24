@@ -1,6 +1,6 @@
 # Kind Lines — Progress
 
-Handoff for the next agent. Read `PROJECT_SPEC.md` and `DESIGN_SPEC.md` first.
+Handoff for the next agent. Read `PROJECT_SPEC.md` and `DESIGN_SPEC.md` first. A new conversation can continue from these documents and the codebase without the previous chat.
 
 ## Status
 
@@ -11,41 +11,51 @@ Handoff for the next agent. Read `PROJECT_SPEC.md` and `DESIGN_SPEC.md` first.
 - Milestone 4, social presence and friend interactions, is complete.
 - Milestone 5, living path progression and gentle fading, is complete.
 - Milestone 6, seeds shop, decorations, and world customization, is complete.
-- Milestone 7, visual and experience polish, is in progress on `milestone-7-visual-polish`.
+- Milestone 7, visual and experience polish, is complete. The user confirmed that everything works.
 - Milestone 7 Phase A is approved: nearest-endpoint walking, natural path exit, two-frame walk cycles, and anchored friend/decoration popups.
-- The approved shop expansion is in the client catalogue: lavender 14, pink flowers 14, white flowers 14, sunflower 16, mossy rock 16, hydrangea 18, garden signpost 22, flowering shrub 26, garden shrub 28, birdbath 34.
+- The approved shop expansion is live: 16 decorations with the Milestone 7 prices.
 - Milestone 7 Phase B is approved: Inventory rename, stacked My Items grid, multi-item sequential placement, and owner-only permanent deletion.
-- Milestone 7 Phase C is implemented and waiting for review: 50% reflection bonus for non-empty notes, How to Play field guide, and Settings nested inside that panel.
-- The live shop now lists the 16 approved decorations and prices after the Milestone 7 shop migration.
-- Kindness notes keep the original base reward until `supabase/migrations/20261223_milestone7_reflection_bonus.sql` is applied.
+- Milestone 7 Phase C is approved: 50% reflection bonus for non-empty notes, How to Play field guide, and Settings nested inside that panel.
+- Milestone 7 Phase D is approved: cream, sage, moss, earth, and blush visual system with distinct CTA, nav, journal, field guide, inventory, speech, and menu treatments.
+- Milestone 7 Phase E is approved: lean/smell/sit poses, flower-smelling, bench-sitting, petals, butterflies, and light plant sway.
+- Milestone 7 Phase F verification is complete.
+- The live shop lists the 16 approved decorations and prices after the Milestone 7 shop migration.
+- The live kindness reward includes the 50% reflection bonus for non-empty notes.
 - New idle-only avatars stay out of onboarding.
-- The user confirmed that everything works, including the Milestone 6 shop and placement flow.
 - Earlier friends/notes and persistence goals were absorbed into Milestone 3.
 - Account upgrading remains deferred.
 - The user asked agents to consult them before major product, UX, architecture, or design decisions.
+- The next conversation is reserved for final polishes. Do not start that work until the user asks.
 
 Last verified on Wednesday Dec 23, 2026:
 
 - `npm run lint` passed, with existing informational React warnings only
-- `npm test` passed: 31 tests, including path progression, decoration slots, inventory stacking, reflection bonus, walk planning, and popup placement
-- Live Supabase project is configured with anonymous auth and the Milestone 3, Milestone 6, and Milestone 7 shop migrations
-- Guest onboarding, meadow creation, invite join, shared path deepen, private seeds, friend notes, shop purchases, inventory, placement, moving, and put-away work
+- `npm test` passed: 35 tests, including path progression, decoration slots, inventory stacking, reflection bonus, walk planning, popup placement, and meadow interactions
+- `npm run build` passed. The production bundle still warns that the main JS chunk is larger than 500 kB
+- Live Supabase project is configured with anonymous auth and the Milestone 3, Milestone 6, Milestone 7 shop, and reflection-bonus migrations
+- Guest onboarding, meadow creation, invite join, shared path deepen, private seeds, friend notes, shop purchases, inventory, placement, moving, put-away, and deletion confirmation work
 - Header Inventory opens Shop and a stacked My Items grid; identical copies share one tile with a quantity badge
-- Two mushrooms were bought, placed in sequence, found from inventory, and put away again
-- The delete confirmation dialog opens; permanent deletion reports that setup is unfinished until the Milestone 7 shop migration is applied
+- Closing Inventory also dismisses an unfinished delete confirmation, so reopening does not restore “Let this little treasure go?”
 - Header book icon opens How to Play; Settings remains available inside that panel
 - The kindness logging panel still presents notes as optional and does not mention the reflection bonus
-- A live note log on the fifth UTC contribution awarded the base 5 seeds, so the reflection-bonus migration is not live yet
+- A live note log after six earlier UTC contributions awarded 5 seeds, matching the floor reward of 3 plus the 50% reflection bonus
+- Phase D restyle keeps the meadow, header, CTA, Inventory, How to Play, Invite, kindness journal, friend notes, decoration menus, placement markers, onboarding, and status screens on the cream / sage / blush system
+- Desktop 1440×900 and mobile 390×844 layouts keep the header, CTA, and panels on screen. Mobile shows the pan hint, and friend notes, Inventory, How to Play, plant menus, and the kindness journal stay within the viewport
+- The permanent plant and bench open Smell / Sit menus; the player can lean in to smell and sit on the bench
+- Petals and butterflies appear in the meadow and stay hidden when reduced motion is requested
+- Reduced-motion Smell and Sit jump to the pose without a walk
 - Kindness walks start at the nearer path end, traverse in either direction, and settle off the far end
 - Friend notes open near the selected avatar, including after a walk
 - Path baseline grows with cumulative logs and recent vibrancy fades from contribution timestamps
+- Unauthenticated callers cannot run `get_meadow_state` or `delete_decorations`. A missing decoration id returns `decoration_missing`. An authenticated guest with no meadow cannot delete another world’s items
 - Development path preview is available at `/?pathPreview=1` and is absent from production output
+- Local production preview at `http://localhost:4173/join/:token` serves the invite screen. `vercel.json` rewrites client routes to `/index.html`
 - `.env` exists locally and is gitignored
 - Git remote is `origin` → `https://github.com/caroge13/kind-lines.git`
 - Current branch is `milestone-7-visual-polish`
 - Milestone 6 code remains committed as `09958a2` on `milestone-6-shop-decorations`
-- Untracked local file: `vercel.json`, added by the user so Vercel serves the React app for client-side routes such as `/join/:token`
-- Milestone 7 Phase A, Phase B, and Phase C work is local and uncommitted
+- Milestone 7 Phases A–C are committed as `3a7b523` on `milestone-7-visual-polish`
+- Milestone 7 Phases D–F, this handoff, and `vercel.json` are included in the Milestone 7 completion commit on `milestone-7-visual-polish`
 
 ## Completed
 
@@ -78,7 +88,7 @@ Last verified on Wednesday Dec 23, 2026:
 ### Milestone 2 — Kindness logging and interactive path
 
 - Kindness panel logs an optional note or a step with no note
-- Walk follows the full current `PATH_D`, then returns along the same curve
+- Walk follows the full current `PATH_D`. Milestone 7 later changed the return so the walker settles off the far end
 - Path wear follows footsteps, then eases to the new permanent level
 - Permanent baseline comes from cumulative logs and does not decrease
 - Private seeds use a daily reward formula
@@ -114,9 +124,9 @@ Setup fixes that landed during verification:
 - Resting status uses muted ink. Active status stays green.
 - Long notes wrap, and the notes list scrolls inside the panel
 - On small screens, notes sit below the header so the selected avatar stays visible
-- Hover shows a nickname chip; selection adds a gentle lilac highlight
+- Hover shows a nickname chip; selection adds a gentle sage highlight
 - A one-member meadow shows “Just you for now. Invite a friend whenever you like.”
-- Ambient idle motion, extra lawn slots, and realtime were left for later
+- Extra lawn slots and realtime were left for later. Ambient meadow life later landed in Milestone 7.
 
 ### Milestone 5 — Living path progression and gentle fading
 
@@ -127,12 +137,11 @@ Setup fixes that landed during verification:
 - Path evaluation time refreshes on load, window focus, and tab visibility
 - Dev-only preview at `/?pathPreview=1` can mock counts, last-activity age, and clock offset
 - Vitest covers baseline monotonicity, decay, bounds, and timestamp consistency
-- Butterflies, petals, and other environmental extras were deferred
 
 ### Milestone 6 — Seeds shop, decorations, and world customization
 
-- Header Shop button opens a cream overlay with Shop and My Items
-- Catalogue: mushroom 12, watering can 18, potted plant 24, lantern 36, fence 48, bench 60
+- Header shop overlay with Shop and My Items; Milestone 7 later renamed this to Inventory
+- Original catalogue: mushroom 12, watering can 18, potted plant 24, lantern 36, fence 48, bench 60
 - Purchases deduct private seeds through `purchase_decoration`, with wallet locking and `client_request_id` retries
 - Each purchase creates a distinct owned decoration; copies are allowed
 - 22 lawn slots with size classes; placement, moving, and put-away persist in Supabase
@@ -141,6 +150,53 @@ Setup fixes that landed during verification:
 - Friends, scenery, and shop decorations share one `y` sort
 - Owners can move or put away their items; friends only see name and “Placed by …”
 - Meadow state refreshes on window focus and tab visibility so shared decorations appear after revisit
+
+### Milestone 7 — Visual and experience polish
+
+Phase A, approved:
+
+- Kindness walks start at the nearer path end and settle off the far end
+- Walk cycles use two frames
+- Friend notes and decoration actions open as anchored popups
+
+Phase B, approved:
+
+- Header Shop renamed to Inventory
+- Catalogue expanded to 16 items
+- My Items stacks identical copies
+- Several copies can be placed in sequence
+- Owners can permanently delete unplaced copies, with no seed refund
+
+Phase C, approved:
+
+- Non-empty notes earn a 50% reflection bonus
+- How to Play is a short field guide, with Settings nested inside it
+
+Phase D, approved:
+
+- Cream, sage, moss, earth, and blush tokens replace the old purple-tinted chrome
+- Primary CTA uses a moss gradient; nav uses cream and sage wash
+- Kindness logging uses a lined journal panel
+- How to Play uses a field-guide header band
+- Friend notes use a blush speech card; decoration actions use a compact earth menu
+- `meadow.png` and extracted sprites were left unchanged
+
+Phase E, approved:
+
+- Lean, smell, and sit poses are in the character catalog
+- Compatible flowers, plants, and benches offer Smell or Sit
+- Idle friends and the current player may occasionally use those interactions, then return home
+- Cherry petals, butterflies, and a slight plant sway keep the meadow gently alive
+- Cedar, Ivy, and Theo stay out of onboarding
+
+Phase F, complete:
+
+- Regression-tested meadow walking, anchored popups, inventory, placement, move, put-away, deletion confirmation, How to Play, Settings, kindness logging, friend notes, flower smelling, and bench sitting
+- Checked desktop and 390×844 mobile layouts
+- Rechecked live catalogue prices, the reflection bonus, and deletion authorization
+- Confirmed reduced-motion behaviour, production preview routing, and that path preview stays out of the production bundle
+- Closing Inventory now clears an unfinished delete confirmation
+- The user confirmed that everything works
 
 ## Current implementation notes
 
@@ -158,9 +214,12 @@ Working interactions:
 - Click a friend to read their persisted notes
 - Close friend notes by clicking outside, pressing Escape, or using ×
 - See a quiet invite cue when the meadow still has one member
-- Open Inventory, buy decorations, stack owned copies, place several copies in sequence, find them, move them, and put them away
+- Open Inventory, buy decorations, stack owned copies, place several copies in sequence, find them, move them, put them away, and permanently delete unplaced copies
 - See a friend’s placed decoration and its quiet attribution
 - Invite, Inventory, and How to Play open real panels; Settings is nested in How to Play
+- Chrome uses the cream / sage / blush visual system, with a moss kindness CTA
+- Smell compatible flowers or plants, and sit on a bench
+- See falling petals, drifting butterflies, and slight plant sway
 - Escape closes overlays when a walk is not running, and cancels placement
 - Drag to pan when the scaled world is larger than the viewport
 - Without `.env`, the app shows a calm unconnected screen
@@ -170,9 +229,10 @@ Not working yet, by design:
 
 - Optional account upgrading
 - Realtime meadow updates
-- Optional environmental activity effects
-- Ambient friend idle motion
-- Milestone 7 visual and UX refinements
+- Larger environmental activity effects
+- Continuous friend idle cycles
+- Cedar, Ivy, and Theo in onboarding
+- Later content expansion, if requested
 
 Milestone 2 local progress remains in `kind-lines.local-world.v1` and is not imported or deleted.
 
@@ -182,11 +242,16 @@ Milestone 2 local progress remains in `kind-lines.local-world.v1` and is not imp
 - Vercel SPA hosting, with `vercel.json` rewriting all paths to `index.html`
 - Supabase anonymous auth and Postgres on the Free plan
 - Browser calls RPCs through `src/services/kindLinesApi.ts`
-- Schema, RLS, and secure functions live in `supabase/migrations/20261221_milestone3_shared_worlds.sql` and `supabase/migrations/20261221_milestone6_shop_decorations.sql`
+- Schema, RLS, and secure functions live in:
+  - `supabase/migrations/20261221_milestone3_shared_worlds.sql`
+  - `supabase/migrations/20261221_milestone6_shop_decorations.sql`
+  - `supabase/migrations/20261223_milestone7_inventory_shop.sql`
+  - `supabase/migrations/20261223_milestone7_reflection_bonus.sql`
 - Path derivation lives in `src/data/pathProgress.ts`
 - Path rendering lives in `src/scene/DesirePath.tsx`
 - Development path preview lives in `src/components/chrome/PathPreviewPanel.tsx`
 - Walk sequence remains in `src/scene/useKindnessSequence.ts`
+- Walk direction and exit rest live in `src/scene/walkPlan.ts`
 - Member placement lives in `src/data/memberPlacement.ts`
 - Friend notes UI lives in `src/components/chrome/FriendProfilePanel.tsx`
 - Permanent scenery lives in `src/data/meadowScenery.ts`
@@ -195,8 +260,11 @@ Milestone 2 local progress remains in `kind-lines.local-world.v1` and is not imp
 - Inventory UI lives in `src/components/chrome/InventoryPanel.tsx`
 - Placement UI lives in `src/components/chrome/PlacementBar.tsx` and `src/scene/PlacementMarker.tsx`
 - Decoration inspection lives in `src/components/chrome/DecorationPanel.tsx`
-- Walk direction and exit rest live in `src/scene/walkPlan.ts`
+- Meadow smell/sit targeting lives in `src/data/meadowInteractions.ts`
+- Local meadow interactions live in `src/scene/useMeadowLife.ts`
+- Petals and butterflies live in `src/scene/AmbientLife.tsx`
 - Anchored popup layout lives in `src/scene/popupPosition.ts` and `src/components/chrome/AnchoredPopup.tsx`
+- Theme tokens and chrome classes live in `src/index.css`
 - Pending invite tokens use `sessionStorage` via `src/data/pendingInvite.ts`
 
 Contribution data is stored separately from animation state. A refresh during a walk keeps the saved contribution and seeds, and does not replay the animation or award seeds again.
@@ -212,6 +280,12 @@ Placement writes:
 1. UI calls `placeDecoration(ownedId, slotId)` or `putAwayDecoration(ownedId)`
 2. The function checks ownership, world membership, slot size, and occupancy
 3. Putting away clears the slot and coordinates without deleting the owned item
+
+Deletion writes:
+
+1. UI calls `deleteDecorations(ownedIds)` after the owner confirms
+2. `delete_decorations` removes only the current owner’s unplaced copies
+3. Seeds are not refunded
 
 `get_meadow_state` returns every log for the current world, the shop catalogue, lawn slots, the current user’s inventory, and every placed decoration. Path baseline uses the log count. Vibrancy uses each log’s `createdAt` and the current time. No scheduled jobs were added for fading.
 
@@ -239,7 +313,7 @@ These are real current issues, not future-milestone gaps.
 
 - `MeadowScene` renders nothing until viewport metrics exist, so the first paint can flash the green body background.
 - Runtime `assets.ts` is hand-maintained and can drift from `manifest.json`. Bench and fence already override extractor `anchorX`.
-- Shop catalogue prices and slot coordinates are duplicated in `src/data/decorations.ts` and the Milestone 6 SQL. The server remains authoritative for purchases and placement.
+- Shop catalogue prices and slot coordinates are duplicated in `src/data/decorations.ts` and the SQL migrations. The server remains authoritative for purchases and placement.
 - `src/scene/SceneObject.tsx` is unused after decorations moved to `DecorationSprite`.
 - `scripts/inspect_sprites.py` is a leftover debug script, not part of the asset pipeline.
 - `src/components/chrome/SoftNotice.tsx` is unused after Invite and Settings became real panels.
@@ -248,13 +322,12 @@ These are real current issues, not future-milestone gaps.
 - Daily seed rewards use a UTC day so the server can enforce them. The client formula file remains a mirror of that logic, including the reflection bonus.
 - Git is available; current remote is `origin` → `https://github.com/caroge13/kind-lines.git`.
 - Milestone 6 lives on `milestone-6-shop-decorations`. `main` still points at the Milestone 5 handoff.
-- `vercel.json` is present locally and untracked.
-- `dist/` exists from local production builds and is gitignored.
-- The walk uses one pose plus bob and flip. Extra frames would make footsteps read more clearly.
+- `README.md` still describes Milestones 1–6 and the old Settings header. The current source of truth is `PROJECT_SPEC.md`, `DESIGN_SPEC.md`, and this file.
+- Walk cycles now use two frames plus bob and flip.
 - The camera does not follow the walker, so the path start or end can sit near the edge of the initial framing on some viewports.
+- After a kindness walk, the current player stays at the far-end rest until refresh. Other browsers never see that stand position.
 - `mockWorld.seeds`, `mockWorld.path`, and `mockWorld.friends` are leftover preview fields. Runtime friends, seeds, path, and scenery come from Supabase or `meadowScenery.ts`.
 - `nearestPathProgress()` is unused by the current full-path walk.
-- Daily seed rewards use a UTC day so the server can enforce them. The client formula file remains a mirror of that logic.
 - Production build warns that the main JS chunk is larger than 500 kB. This is informational only.
 - After more than 8 members, placement reuses the 8 lawn slots with a small offset, so later avatars can sit close together.
 - Path vibrancy is recalculated on load, focus, and tab visibility. A tab left open and unfocused does not tick the fade every minute.
@@ -263,6 +336,7 @@ These are real current issues, not future-milestone gaps.
 - If the Milestone 6 migration is missing, the shop overlay opens and reports that the garden shop is not ready yet.
 - If the Milestone 7 shop migration is missing, the shop still lists the original six items, and deletion reports that letting treasures go is not ready yet.
 - If the reflection-bonus migration is missing, kindness notes still award only the daily base seeds.
+- Lint currently reports informational React warnings in `InvitePanel.tsx`, `JoinWorldPage.tsx`, `MeadowPage.tsx`, `SessionProvider.tsx`, and `useMeadowLife.ts`.
 
 ## Known visual and technical limitations
 
@@ -271,33 +345,34 @@ These are real current issues, not future-milestone gaps.
 - Sprite art is sharper and darker-outlined than the meadow painting.
 - Only three unique character sets exist.
 - Standalone trees, flowers, rocks, shrubs, grass, and lilies are extracted but not placed.
-- Permanent scenery cannot be selected or moved. Shop decorations can.
+- Permanent scenery other than the potted plant and bench cannot be selected or moved. Shop decorations can.
 - Shop placement uses predefined slots rather than free dragging.
 - Anonymous guests lose access if they clear browser storage or switch devices.
 - Other members see new contributions and decorations after refresh or revisit, not live.
+- Smell, sit, petals, and butterflies are local to the current browser.
 - Invite preview can reveal a meadow name to someone who already has a valid token. It does not reveal members, notes, or seeds.
 - `meadow.png` is about 2.8 MB. Compression can wait unless load time matters.
 - On a narrow phone, early friend slots can sit close to the edges.
-- Each kindness walk follows the full path, then the current user returns along the same curve. The full sequence is longer than the original 2–4 second walk target.
-- Friends have no ambient idle motion.
+- Each kindness walk follows the full path from the nearer end and settles off the far end. The full sequence is longer than the original 2–4 second walk target.
+- Some lawn slots sit near the bottom of the meadow, so a placed decoration can sit under the kindness CTA until the camera is panned.
+- Header nav chips on a 390-wide phone are about 36px tall.
+- Friends have no continuous idle cycle. Short smell and sit interactions are local to the current browser.
 - There are 22 decoration slots. A full meadow can feel busy if many large items are placed.
+- Sit poses face the viewer, while the bench is drawn in three-quarter view, so seating is aligned by offset.
 
 ## Outstanding work
 
-Milestone 7 is underway. Remaining planned product work:
+Milestone 7 is complete. Remaining planned product work:
 
-- Review Milestone 7 Phase C before starting Phase D
-- Apply `supabase/migrations/20261223_milestone7_reflection_bonus.sql` so notes earn the 50% reflection bonus
-- Finish Milestone 7 Phases D–F after Phase C review
+- Final visual and experience polishes, if the user requests them in the next conversation
 - Keep Cedar, Ivy, and Theo out of onboarding until they have complete animation sets
-- Wire cherry petals and butterflies in Phase E
 - Optional account upgrading, if requested
 - Realtime sync, only if later requested
-- Ambient idle motion or extra lawn slots, only if later requested
-- Optional environmental activity effects, if later requested
+- Extra lawn slots, only if later requested
+- Larger environmental activity effects, if later requested
 - Broader decoration catalogue, only if later requested
 
-Original friends/notes and persistence milestones were delivered inside Milestone 3. Milestone 4 polished the existing social loop. Milestone 5 added living path progression. Milestone 6 added the seed shop and owned decorations. Do not rebuild them unless the user asks for a specific enhancement.
+Original friends/notes and persistence milestones were delivered inside Milestone 3. Milestone 4 polished the existing social loop. Milestone 5 added living path progression. Milestone 6 added the seed shop and owned decorations. Milestone 7 polished walking, inventory, rewards, help, visual chrome, and meadow life. Do not rebuild them unless the user asks for a specific enhancement.
 
 ## Relevant files
 
@@ -329,9 +404,15 @@ Scene:
 - `src/scene/DesirePath.tsx` — baseline/vibrancy path rendering and walk overlay
 - `src/scene/pathGeometry.ts` — `PATH_D`, path sampling, walk bounds
 - `src/scene/useKindnessSequence.ts` — walk lifecycle
+- `src/scene/walkPlan.ts` — nearer-end choice and far-end rest
+- `src/scene/walkPlan.test.ts`
+- `src/scene/popupPosition.ts` — anchored popup placement
+- `src/scene/popupPosition.test.ts`
 - `src/scene/FriendAvatar.tsx`
-- `src/scene/DecorationSprite.tsx` — scenery, shop items, and placement preview
+- `src/scene/DecorationSprite.tsx` — scenery, shop items, plant sway, and placement preview
 - `src/scene/PlacementMarker.tsx`
+- `src/scene/AmbientLife.tsx` — petals and butterflies
+- `src/scene/useMeadowLife.ts` — smell, sit, and ambient meadow walks
 - `src/scene/SceneObject.tsx` — unused leftover after Milestone 6
 - `src/scene/assets.ts` — runtime sprite catalog
 
@@ -347,6 +428,7 @@ UI:
 - `src/components/chrome/InventoryPanel.tsx`
 - `src/components/chrome/DecorationPanel.tsx`
 - `src/components/chrome/PlacementBar.tsx`
+- `src/components/chrome/AnchoredPopup.tsx`
 - `src/components/chrome/PathPreviewPanel.tsx` — development only
 - `src/components/chrome/MeadowBackdropScreen.tsx`
 - `src/components/chrome/SoftNotice.tsx` — unused leftover
@@ -358,6 +440,8 @@ Data and backend:
 - `src/data/worldTypes.ts`
 - `src/data/memberPlacement.ts`
 - `src/data/meadowScenery.ts`
+- `src/data/meadowInteractions.ts`
+- `src/data/meadowInteractions.test.ts`
 - `src/data/decorations.ts`
 - `src/data/decorations.test.ts`
 - `src/data/inventory.ts`
@@ -385,7 +469,8 @@ Data and backend:
 Assets and scripts:
 
 - `src/assets/` originals
-- `src/assets/library/` extracted sprites, path textures, manifest
+- `src/assets/kind_lines_m7_extra_assets/` supplemental Milestone 7 sprites
+- `src/assets/library/` extracted sprites, path textures, ambient sprites, manifest
 - `scripts/extract_sprites.py`
 - `scripts/make_path_textures.py`
 - `scripts/inspect_sprites.py` — leftover debug script
@@ -400,18 +485,21 @@ Docs:
 
 ## Unfinished changes
 
-Milestone 6 feature work is committed and pushed on `milestone-6-shop-decorations`.
+Before this handoff commit, Milestone 7 Phases D–F, the matching spec updates, supplemental meadow-life sprites, and `vercel.json` were local. They are included in the Milestone 7 completion commit.
 
-Still unfinished:
+After that commit and push:
 
-- This Milestone 6 handoff updates `PROJECT_SPEC.md`, `DESIGN_SPEC.md`, and `PROGRESS.md`. Those edits are local and uncommitted.
-- `vercel.json` is untracked. It rewrites all routes to `/index.html` so Vercel can serve invite links and other client-side paths.
+- There should be no unfinished feature work on `milestone-7-visual-polish`.
+- `supabase/.temp/` is a local CLI cache and should stay uncommitted.
+- `.env` stays local and gitignored.
+- `dist/` is gitignored.
 
 Housekeeping still open, not required for the next feature milestone:
 
 - Remove or replace unused leftovers: `SoftNotice.tsx`, `SceneObject.tsx`, `localWorld.ts` write helpers, `inspect_sprites.py`
 - Keep runtime sprite metadata in sync with the manifest
 - Keep the client catalogue and slot list in sync with the SQL seed data
+- Update `README.md` so it matches the Milestone 7 app, if the user wants that
 - Consider code-splitting if the production chunk warning becomes a real concern
 
 ## Suggested start for the next agent
@@ -420,7 +508,7 @@ Housekeeping still open, not required for the next feature milestone:
 2. Confirm `.env` exists and the app opens into the shared meadow for the existing guest session.
 3. Confirm the Milestone 6 migration has been applied if shop data does not load.
 4. Confirm the live shop lists 16 items. If deletion fails, re-apply `supabase/migrations/20261223_milestone7_inventory_shop.sql`.
-5. Ask the user to apply `supabase/migrations/20261223_milestone7_reflection_bonus.sql` if notes still award only the base seeds.
-6. Wait for Phase C review before starting Phase D.
-7. Note that this handoff, Milestone 7 work, and `vercel.json` may still be uncommitted.
+5. If notes still award only the base seeds, re-apply `supabase/migrations/20261223_milestone7_reflection_bonus.sql`.
+6. Confirm you are on `milestone-7-visual-polish` and that it includes the Milestone 7 completion commit.
+7. Wait for the user to describe the final polishes. Do not start later work until they ask.
 8. Work on a branch unless the user asks otherwise. Do not rebuild the meadow, re-extract assets, rework auth, or add Realtime unless the user asks. Do not enable Cedar, Ivy, or Theo in onboarding.
