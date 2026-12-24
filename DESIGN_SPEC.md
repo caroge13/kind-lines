@@ -304,7 +304,7 @@ Friends are live world members. Placement is deterministic from join order in `s
 
 The first three positions were chosen so a phone crop can keep the path, header, CTA, and early friends visible. Extra members cycle through the same slots with a small offset.
 
-The current user appears idle at their current stand and walks during their own kindness log. Other members appear idle if seen or active within 7 days, otherwise resting. Status text stays gentle: “Standing by the path”, “Stopped by the meadow”, or “Resting in the meadow”.
+Avatars appear idle if they walked the path within 24 hours, otherwise resting. A member who has never walked stays idle for 24 hours after joining. The current user walks during their own kindness log, then returns to idle. Status text stays gentle: “Standing by the path”, “Stopped by the meadow”, or “Resting in the meadow”.
 
 Permanent unowned scenery, spread across the meadow:
 

@@ -38,7 +38,7 @@ These were approved and should not be reopened unless the user asks.
 | Identity | Supabase anonymous auth. Guest nickname and avatar. Account upgrading is deferred. |
 | Worlds | One active meadow per user for MVP. |
 | Avatars | Preset character sprites. Multiple members may share an avatar. Reuse appearances when there are more friends than unique sprites. Onboarding offers Maple, Rio, Luna, Cedar, Ivy, and Theo. Existing profiles keep their saved avatar. |
-| Presence | 7-day window from last seen or latest log. Gentle presence, no streaks or guilt. No “online now” indicators. |
+| Presence | Rest after 24 hours since the last path walk. Gentle presence, no streaks or guilt. No “online now” indicators. |
 | World size | 1672 × 941, matching `meadow.png`. |
 | Camera | Cover the viewport, then pan if the scaled world is larger. No automatic follow during the walk. |
 | Path | SVG, not Canvas. One shared curve for rendering, walking, and deepening. |
@@ -93,7 +93,7 @@ Visible now:
 - Illustrated meadow background, preloaded so the first paint is the painted meadow
 - Dynamic SVG desire path with permanent wear and time-based recent activity
 - Actual world members as sprite friends, placed in deterministic lawn slots
-- Idle or rest poses from 7-day presence
+- Idle or rest poses from 24 hours since the last path walk
 - Two-frame walks with stable facing, in-place turns, and full opacity during kindness walks
 - The current user’s avatar walks from the nearer path end, deepens the path, and settles off the far end
 - Local ambient strolling that does not deepen the path or award seeds
@@ -280,7 +280,7 @@ Derived, not source of truth:
 - cumulative steps = shared log count
 - path baseline from cumulative logs
 - recent vibrancy from timestamp decay of shared logs
-- presence from last seen / latest log within 7 days
+- rest pose after 24 hours since the last path walk
 
 Path depth and vibrancy are derived from logs on read. Do not add a cron fade job. RLS: members read world data; wallets and seed ledger rows are owner-only. Direct table inserts for memberships, logs, and wallets are denied; those writes go through the secure functions.
 

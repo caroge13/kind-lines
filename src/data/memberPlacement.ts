@@ -2,7 +2,8 @@ import type { AvatarPose, Friend, KindnessNote } from './types'
 import type { WorldLog, WorldMember } from './worldTypes'
 import { formatRelativeTime } from './relativeTime'
 
-const PRESENCE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
+/** Avatars rest after this long without walking the path. */
+export const PATH_REST_AFTER_MS = 24 * 60 * 60 * 1000
 
 /** Deterministic lawn spots. Extra members cycle with a small offset. */
 export const MEMBER_SLOTS = [
@@ -39,13 +40,13 @@ export function membersToFriends(
   return ordered.map((member, index) => {
     const slot = slotForIndex(index)
     const isCurrentUser = member.userId === currentUserId
-    const recentlyActive = isRecentlyActive(member, now)
-    const pose: AvatarPose = isCurrentUser || recentlyActive ? 'idle' : 'rest'
+    const recentlyWalked = hasWalkedRecently(member, logs, now)
+    const pose: AvatarPose = recentlyWalked ? 'idle' : 'rest'
 
     return {
       id: member.userId,
       name: member.nickname,
-      status: statusForMember(isCurrentUser, recentlyActive),
+      status: statusForMember(isCurrentUser, recentlyWalked),
       pose,
       characterKey: member.avatarKey,
       x: slot.x,
@@ -71,16 +72,31 @@ export function notesForMember(
     }))
 }
 
-function isRecentlyActive(member: WorldMember, now: number) {
-  const latest = Math.max(
-    Date.parse(member.lastSeenAt) || 0,
-    member.latestLogAt ? Date.parse(member.latestLogAt) || 0 : 0,
-  )
-  return latest > 0 && now - latest < PRESENCE_WINDOW_MS
+export function lastPathWalkAt(member: WorldMember, logs: WorldLog[] = []) {
+  let latest = member.latestLogAt ? Date.parse(member.latestLogAt) : Number.NaN
+  for (const log of logs) {
+    if (log.userId !== member.userId) continue
+    const walkedAt = Date.parse(log.createdAt)
+    if (Number.isNaN(walkedAt)) continue
+    if (Number.isNaN(latest) || walkedAt > latest) latest = walkedAt
+  }
+  if (!Number.isNaN(latest)) return latest
+
+  const joined = Date.parse(member.joinedAt)
+  return Number.isNaN(joined) ? 0 : joined
 }
 
-function statusForMember(isCurrentUser: boolean, recentlyActive: boolean) {
+function hasWalkedRecently(
+  member: WorldMember,
+  logs: WorldLog[],
+  now: number,
+) {
+  const lastWalk = lastPathWalkAt(member, logs)
+  return lastWalk > 0 && now - lastWalk < PATH_REST_AFTER_MS
+}
+
+function statusForMember(isCurrentUser: boolean, recentlyWalked: boolean) {
+  if (!recentlyWalked) return 'Resting in the meadow'
   if (isCurrentUser) return 'Standing by the path'
-  if (recentlyActive) return 'Stopped by the meadow'
-  return 'Resting in the meadow'
+  return 'Stopped by the meadow'
 }
