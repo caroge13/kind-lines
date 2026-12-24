@@ -4,7 +4,10 @@ import type {
   InvitePreview,
   LogKindnessResult,
   MeadowState,
+  OwnedDecoration,
+  PlaceDecorationResult,
   Profile,
+  PurchaseDecorationResult,
 } from '../data/worldTypes'
 
 type RpcError = {
@@ -70,7 +73,37 @@ export async function rotateWorldInvite() {
 }
 
 export async function getMeadowState() {
-  return rpc<MeadowState>('get_meadow_state')
+  const state = await rpc<MeadowState>('get_meadow_state')
+  return {
+    ...state,
+    catalog: state.catalog ?? [],
+    slots: state.slots ?? [],
+    placedDecorations: state.placedDecorations ?? [],
+    inventory: state.inventory ?? [],
+  }
+}
+
+export async function purchaseDecoration(
+  itemId: string,
+  clientRequestId: string,
+) {
+  return rpc<PurchaseDecorationResult>('purchase_decoration', {
+    p_item_id: itemId,
+    p_client_request_id: clientRequestId,
+  })
+}
+
+export async function placeDecoration(ownedId: string, slotId: string) {
+  return rpc<PlaceDecorationResult>('place_decoration', {
+    p_owned_id: ownedId,
+    p_slot_id: slotId,
+  })
+}
+
+export async function putAwayDecoration(ownedId: string) {
+  return rpc<{ owned: OwnedDecoration }>('put_away_decoration', {
+    p_owned_id: ownedId,
+  })
 }
 
 export async function logKindness(

@@ -4,7 +4,7 @@ A cozy friend-group meadow where small acts of kindness deepen a shared path.
 
 ## Current status
 
-Milestones 1–5 are complete: guest onboarding, shared meadows, invite links, friend notes, and a desire path that remembers cumulative kindness while recent wear gently fades. The shop and decoration placement come later.
+Milestones 1–6 add guest onboarding, shared meadows, invite links, friend notes, a living desire path, and a seed shop for placing garden decorations. Run the Milestone 6 SQL migration before using the shop on a live project.
 
 Development path preview: `http://localhost:5173/?pathPreview=1`.
 

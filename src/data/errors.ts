@@ -11,6 +11,13 @@ const FRIENDLY_ERRORS: Record<string, string> = {
   no_world: 'This meadow could not be found.',
   not_a_member: 'You need an invitation to enter this meadow.',
   invalid_request: 'That step could not be saved. Please try again.',
+  insufficient_seeds: 'A few more seeds and this one\'s yours!',
+  item_unavailable: 'That little treasure is not in the shop right now.',
+  slot_occupied: 'That spot was just taken. Try another little corner.',
+  invalid_slot: 'That spot will not work for this decoration.',
+  not_owner: 'Only the friend who placed this can move it.',
+  decoration_missing: 'That decoration is no longer in the meadow.',
+  shop_unready: 'The garden shop is not ready yet. Please try again after setup.',
 }
 
 export function friendlyError(error: unknown, fallback: string) {

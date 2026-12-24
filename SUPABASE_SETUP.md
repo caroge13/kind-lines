@@ -36,6 +36,18 @@ If you later deploy the app, add that public URL as well.
 
 If a previous run failed, paste the updated file and run it again. The script is written so a retry can finish setup. If you need to start over completely, create a new project or drop the Kind Lines tables first.
 
+## 4b. Add the Milestone 6 shop schema
+
+If the Milestone 3 schema is already in place:
+
+1. Open **SQL Editor**.
+2. Click **New query**.
+3. Paste the full contents of `supabase/migrations/20261221_milestone6_shop_decorations.sql`.
+4. Click **Run**.
+5. Refresh Kind Lines. The garden shop needs this migration before purchases or placement can save.
+
+The Milestone 6 script is also safe to re-run.
+
 ## 5. Copy the public API keys
 
 1. Open **Project Settings → API**.

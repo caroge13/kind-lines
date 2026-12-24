@@ -1,3 +1,4 @@
+import { MEADOW_SCENERY } from './meadowScenery'
 import { PLAYER_REST } from './player'
 import type { WorldPreview } from './types'
 
@@ -69,54 +70,5 @@ export const mockWorld: WorldPreview = {
       ],
     },
   ],
-  decorations: [
-    {
-      id: 'lantern-1',
-      assetKey: 'decorations/lantern',
-      ownerId: 'maple',
-      x: 612,
-      y: 612,
-      scale: 0.22,
-    },
-    {
-      id: 'mushroom-1',
-      assetKey: 'decorations/mushroom',
-      ownerId: 'rio',
-      x: 628,
-      y: 792,
-      scale: 0.28,
-    },
-    {
-      id: 'bench-1',
-      assetKey: 'decorations/bench',
-      ownerId: 'luna',
-      x: 1168,
-      y: 708,
-      scale: 0.28,
-    },
-    {
-      id: 'watering-can-1',
-      assetKey: 'decorations/watering-can',
-      ownerId: 'luna',
-      x: 1096,
-      y: 786,
-      scale: 0.2,
-    },
-    {
-      id: 'plant-1',
-      assetKey: 'decorations/potted-plant',
-      ownerId: 'maple',
-      x: 1248,
-      y: 648,
-      scale: 0.2,
-    },
-    {
-      id: 'fence-1',
-      assetKey: 'decorations/fence',
-      ownerId: null,
-      x: 1296,
-      y: 612,
-      scale: 0.22,
-    },
-  ],
+  decorations: MEADOW_SCENERY,
 }
