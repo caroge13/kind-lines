@@ -156,7 +156,7 @@ function PopupPointer({
   return (
     <span
       className="kl-pointer"
-      style={{ top: layout.pointerOffset - 6, right: -5 }}
+      style={{ top: layout.pointer - 6, right: -5 }}
     />
   )
 }
