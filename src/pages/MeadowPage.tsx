@@ -95,9 +95,9 @@ export function MeadowPage() {
   const friends = useMemo(
     () =>
       meadow && playerId
-        ? membersToFriends(meadow.members, meadow.logs, playerId)
+        ? membersToFriends(meadow.members, meadow.logs, playerId, evaluatedAt)
         : [],
-    [meadow, playerId],
+    [evaluatedAt, meadow, playerId],
   )
   const lawnRest = friends.find((friend) => friend.id === playerId) ?? PLAYER_REST
   const playerRest = playerStand ?? lawnRest
@@ -227,7 +227,16 @@ export function MeadowPage() {
 
   const sceneFriends = friends.map((friend) => {
     const base =
-      friend.id === playerId ? { ...friend, ...view.player } : friend
+      friend.id === playerId
+        ? {
+            ...friend,
+            x: view.player.x,
+            y: view.player.y,
+            ...(view.phase === 'idle'
+              ? {}
+              : { pose: view.player.pose, status: view.player.status }),
+          }
+        : friend
     const live =
       friend.id === playerId && sequenceLocked
         ? undefined
@@ -368,6 +377,11 @@ export function MeadowPage() {
         ...meadow,
         logs: nextLogs,
         seedBalance: result.seedBalance,
+        members: meadow.members.map((member) =>
+          member.userId === playerId
+            ? { ...member, latestLogAt: result.createdAt }
+            : member,
+        ),
       })
       setKindnessOpen(false)
 

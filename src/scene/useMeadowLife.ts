@@ -106,11 +106,12 @@ export function useMeadowLife({
 
   const actorHome = useCallback((actorId: string): ActorHome | null => {
     if (actorId === playerIdRef.current) {
+      const friend = friendsRef.current.find((item) => item.id === actorId)
       return {
         id: actorId,
         x: playerHomeRef.current.x,
         y: playerHomeRef.current.y,
-        pose: 'idle',
+        pose: friend?.pose === 'rest' ? 'rest' : 'idle',
       }
     }
     const friend = friendsRef.current.find((item) => item.id === actorId)
@@ -167,14 +168,14 @@ export function useMeadowLife({
       writePresence(actorId, {
         x: point.x,
         y: point.y,
-        pose: 'idle',
+        pose: actorHome(actorId)?.pose === 'rest' ? 'rest' : 'idle',
         facing,
         bob: 0,
         walkFrame: 0,
         mode,
       })
     },
-    [currentFacing, currentPoint, writePresence],
+    [actorHome, currentFacing, currentPoint, writePresence],
   )
 
   const bumpActor = useCallback((actorId: string) => {
@@ -336,7 +337,7 @@ export function useMeadowLife({
       const home = actorHome(actorId)
       const start = currentPoint(actorId)
       if (!target || !home || !start) return false
-      if (actorId !== playerIdRef.current && home.pose === 'rest') return false
+      if (home.pose === 'rest') return false
 
       let seat: SeatId = 'main'
       if (target.kind === 'sit') {
@@ -368,7 +369,7 @@ export function useMeadowLife({
           writePresence(actorId, {
             x: approach.x,
             y: approach.y,
-            pose: 'idle',
+            pose: actorHome(actorId)?.pose === 'rest' ? 'rest' : 'idle',
             facing: approach.facing,
             bob: 0,
             walkFrame: 0,
@@ -519,7 +520,7 @@ export function useMeadowLife({
 
       const home = actorHome(actorId)
       if (!home) return
-      if (actorId !== playerIdRef.current && home.pose === 'rest') return
+      if (home.pose === 'rest') return
 
       const epoch = actorEpoch.current[actorId] ?? 0
       const actorPoint = currentPoint(actorId)
@@ -583,12 +584,17 @@ export function useMeadowLife({
   useEffect(() => {
     if (paused) return
 
+    const restingIds = new Set(
+      friends
+        .filter((friend) => friend.pose === 'rest')
+        .map((friend) => friend.id),
+    )
     const actorIds = [
       playerId,
       ...friends
-        .filter((friend) => friend.id !== playerId && friend.pose !== 'rest')
+        .filter((friend) => friend.id !== playerId)
         .map((friend) => friend.id),
-    ].filter(Boolean)
+    ].filter((actorId) => actorId && !restingIds.has(actorId))
 
     actorIds.forEach((actorId, index) => {
       const delay =
