@@ -2,6 +2,7 @@ import { SoftPanel } from '../ui/SoftPanel'
 
 type PlacementBarProps = {
   itemName: string
+  remainingCount?: number
   slotSelected: boolean
   noSlots: boolean
   busy?: boolean
@@ -12,6 +13,7 @@ type PlacementBarProps = {
 
 export function PlacementBar({
   itemName,
+  remainingCount = 1,
   slotSelected,
   noSlots,
   busy = false,
@@ -22,8 +24,11 @@ export function PlacementBar({
   return (
     <div className="absolute inset-x-3 bottom-5 z-30 flex justify-center sm:bottom-7">
       <SoftPanel className="w-full max-w-md p-3">
-        <p className="text-sm font-extrabold">Place {itemName}</p>
-        <p className="mt-1 text-xs font-semibold text-[#7a6b78]">
+        <p className="text-sm font-extrabold">
+          Place {itemName}
+          {remainingCount > 1 ? ` · ${remainingCount} left` : ''}
+        </p>
+        <p className="mt-1 text-xs font-semibold text-ink-soft">
           {noSlots
             ? 'Looks like this little corner is full!'
             : slotSelected
@@ -31,13 +36,13 @@ export function PlacementBar({
               : 'Tap a glowing spot in the meadow.'}
         </p>
         {error ? (
-          <p className="mt-1 text-xs font-semibold text-[#9a4d5c]">{error}</p>
+          <p className="mt-1 text-xs font-semibold text-danger">{error}</p>
         ) : null}
         <div className="mt-3 flex gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 rounded-full bg-[#f3eee4] px-3 py-2 text-sm font-extrabold text-[#4a3d55]"
+            className="kl-btn-secondary flex-1"
           >
             Cancel
           </button>
@@ -45,7 +50,7 @@ export function PlacementBar({
             type="button"
             disabled={!slotSelected || busy || noSlots}
             onClick={onConfirm}
-            className="flex-1 rounded-full bg-[#efe8fb] px-3 py-2 text-sm font-extrabold text-[#7056ad] disabled:opacity-55"
+            className="kl-btn-soft flex-1"
           >
             {busy ? 'Placing…' : 'Place'}
           </button>

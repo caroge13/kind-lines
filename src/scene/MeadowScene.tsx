@@ -3,15 +3,21 @@ import type { MeadowSlot, PlacedDecoration } from '../data/worldTypes'
 import type {
   DecorationPlacement,
   Friend,
+  MeadowCamera,
   PathProgress,
   PathWalkReveal,
 } from '../data/types'
 import { getSprite } from './assets'
+import { AmbientLife } from './AmbientLife'
 import { DecorationSprite } from './DecorationSprite'
 import { DesirePath } from './DesirePath'
 import { FriendAvatar } from './FriendAvatar'
 import { MeadowBackdrop } from './MeadowBackdrop'
 import { PlacementMarker } from './PlacementMarker'
+import {
+  interactionKindForAsset,
+  sceneryInteractionName,
+} from '../data/meadowInteractions'
 import {
   clamp,
   getInitialPan,
@@ -36,6 +42,7 @@ type MeadowSceneProps = {
   selectedDecorationId: string | null
   playerFacing?: 1 | -1
   playerBob?: number
+  playerWalkFrame?: number
   playerInteractive?: boolean
   friendsInteractive?: boolean
   decorationsInteractive?: boolean
@@ -45,9 +52,12 @@ type MeadowSceneProps = {
   placementPreview?: PlacementPreview | null
   settlingDecorationId?: string | null
   hiddenDecorationId?: string | null
+  ambientEnabled?: boolean
   onSelectFriend: (friendId: string) => void
   onSelectDecoration: (decorationId: string) => void
+  onSelectScenery?: (sceneryId: string) => void
   onSelectSlot?: (slotId: string) => void
+  onCameraChange?: (camera: MeadowCamera) => void
 }
 
 export function MeadowScene({
@@ -60,6 +70,7 @@ export function MeadowScene({
   selectedDecorationId,
   playerFacing = 1,
   playerBob = 0,
+  playerWalkFrame = 0,
   playerInteractive = true,
   friendsInteractive = true,
   decorationsInteractive = true,
@@ -69,9 +80,12 @@ export function MeadowScene({
   placementPreview = null,
   settlingDecorationId = null,
   hiddenDecorationId = null,
+  ambientEnabled = true,
   onSelectFriend,
   onSelectDecoration,
+  onSelectScenery,
   onSelectSlot,
+  onCameraChange,
 }: MeadowSceneProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const hasInitializedPan = useRef(false)
@@ -119,6 +133,17 @@ export function MeadowScene({
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (!metrics || !onCameraChange) return
+    onCameraChange({
+      panX: pan.x,
+      panY: pan.y,
+      scale: metrics.scale,
+      viewportWidth: viewport.width,
+      viewportHeight: viewport.height,
+    })
+  }, [metrics, onCameraChange, pan.x, pan.y, viewport.height, viewport.width])
 
   const canPan =
     metrics !== null &&
@@ -220,6 +245,10 @@ export function MeadowScene({
           <DesirePath progress={path} walk={walk} />
           {layeredObjects.map((layer) => {
             if (layer.kind === 'scenery') {
+              const sceneryInteractive =
+                Boolean(onSelectScenery) &&
+                decorationsInteractive &&
+                interactionKindForAsset(layer.item.assetKey) !== null
               return (
                 <DecorationSprite
                   key={layer.item.id}
@@ -229,6 +258,15 @@ export function MeadowScene({
                   worldScale={metrics.scale}
                   scale={layer.item.scale}
                   zIndex={Math.round(layer.item.y)}
+                  interactive={sceneryInteractive}
+                  selected={layer.item.id === selectedDecorationId}
+                  sway={isPlantAsset(layer.item.assetKey)}
+                  label={
+                    sceneryInteractive
+                      ? sceneryInteractionName(layer.item)
+                      : undefined
+                  }
+                  onSelect={() => onSelectScenery?.(layer.item.id)}
                 />
               )
             }
@@ -246,6 +284,7 @@ export function MeadowScene({
                   interactive={decorationsInteractive}
                   selected={layer.item.id === selectedDecorationId}
                   settling={layer.item.id === settlingDecorationId}
+                  sway={isPlantAsset(layer.item.assetKey)}
                   label={layer.item.name}
                   onSelect={() => onSelectDecoration(layer.item.id)}
                 />
@@ -274,8 +313,11 @@ export function MeadowScene({
                 friend={layer.item}
                 worldScale={metrics.scale}
                 active={layer.item.id === selectedFriendId}
-                facing={isPlayer ? playerFacing : 1}
-                bob={isPlayer ? playerBob : 0}
+                facing={layer.item.facing ?? (isPlayer ? playerFacing : 1)}
+                bob={layer.item.bob ?? (isPlayer ? playerBob : 0)}
+                walkFrame={
+                  layer.item.walkFrame ?? (isPlayer ? playerWalkFrame : 0)
+                }
                 interactive={
                   friendsInteractive && (isPlayer ? playerInteractive : true)
                 }
@@ -293,14 +335,33 @@ export function MeadowScene({
               onSelect={() => onSelectSlot?.(slot.id)}
             />
           ))}
+          {ambientEnabled ? (
+            <AmbientLife
+              worldScale={metrics.scale}
+              compact={viewport.width < 720}
+            />
+          ) : null}
         </div>
       ) : null}
 
       {canPan && placementSlots.length === 0 ? (
-        <p className="pointer-events-none absolute bottom-[5.5rem] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#fffaf3]/80 px-3 py-1 text-xs font-bold text-[#7a6b78] shadow-sm md:hidden">
+        <p className="pointer-events-none absolute bottom-[5.5rem] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-panel/80 px-3 py-1 text-xs font-bold text-ink-soft shadow-sm md:hidden">
           Drag to look around
         </p>
       ) : null}
     </div>
+  )
+}
+
+function isPlantAsset(assetKey: string) {
+  return (
+    assetKey === 'decorations/potted-plant' ||
+    assetKey === 'decorations/lavender' ||
+    assetKey === 'decorations/sunflower' ||
+    assetKey === 'decorations/hydrangea' ||
+    assetKey === 'decorations/flowering-shrub' ||
+    assetKey === 'vegetation/flowers-pink' ||
+    assetKey === 'vegetation/flowers-white' ||
+    assetKey === 'vegetation/shrub'
   )
 }

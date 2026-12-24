@@ -43,14 +43,14 @@ export function DesirePath({ progress, walk = null }: DesirePathProps) {
         revealEnd={reveal}
       />
 
-      {walk && walk.current > walk.start ? (
+      {walk && Math.abs(walk.current - walk.start) > 0.001 ? (
         <PathWearLayer
           id={`${reactId}-walk`}
           textureId={reactId}
           baseline={progress.baseline}
           vibrancy={walkVibrancy}
-          revealStart={walk.start}
-          revealEnd={walk.current}
+          revealStart={Math.min(walk.start, walk.current)}
+          revealEnd={Math.max(walk.start, walk.current)}
         />
       ) : null}
     </svg>

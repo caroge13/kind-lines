@@ -32,8 +32,8 @@ export function PlacementMarker({
       <span
         className={`block rounded-full border-2 ${
           selected
-            ? 'h-4 w-4 border-[#7056ad] bg-[#efe8fb] shadow-[0_0_0_6px_rgba(139,114,196,0.22)]'
-            : 'h-3.5 w-3.5 border-[#8b72c4]/80 bg-[#fffaf3]/85'
+            ? 'h-4 w-4 border-moss bg-sage-wash shadow-[0_0_0_6px_rgba(111,139,92,0.24)]'
+            : 'h-3.5 w-3.5 border-sage/80 bg-panel/85'
         }`}
       />
     </button>

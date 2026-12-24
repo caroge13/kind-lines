@@ -1,89 +1,111 @@
-import { AnimatePresence, motion } from 'motion/react'
+import type { MeadowCamera } from '../../data/types'
 import type { PlacedDecoration } from '../../data/worldTypes'
-import { SoftPanel } from '../ui/SoftPanel'
+import { getSprite } from '../../scene/assets'
+import { AnchoredPopup } from './AnchoredPopup'
+
+type InspectedDecoration = Pick<
+  PlacedDecoration,
+  'id' | 'name' | 'assetKey' | 'scale' | 'x' | 'y'
+> & {
+  ownerNickname?: string
+}
 
 type DecorationPanelProps = {
-  decoration: PlacedDecoration | null
+  decoration: InspectedDecoration | null
+  camera: MeadowCamera | null
   owned: boolean
   busy?: boolean
+  interactLabel?: string | null
   onClose: () => void
   onMove: () => void
   onPutAway: () => void
+  onInteract?: () => void
 }
 
 export function DecorationPanel({
   decoration,
+  camera,
   owned,
   busy = false,
+  interactLabel = null,
   onClose,
   onMove,
   onPutAway,
+  onInteract,
 }: DecorationPanelProps) {
+  const sprite = decoration ? getSprite(decoration.assetKey) : null
+  const worldHeight =
+    decoration && sprite ? sprite.height * decoration.scale * 0.72 : 0
+
   return (
-    <AnimatePresence>
+    <AnchoredPopup
+      open={Boolean(decoration)}
+      camera={camera}
+      worldX={decoration?.x ?? 0}
+      worldY={decoration?.y ?? 0}
+      worldHeight={worldHeight}
+      prefer="beside"
+      widthClassName="w-[min(16.5rem,calc(100vw-1.5rem))]"
+      labelledBy="decoration-title"
+      tone="menu"
+      onClose={onClose}
+    >
       {decoration ? (
-        <motion.div
-          className="absolute inset-0 z-30"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="decoration-title"
-            className="absolute inset-x-3 top-28 sm:inset-auto sm:top-28 sm:left-6 sm:w-[280px]"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <SoftPanel className="p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 id="decoration-title" className="text-base font-extrabold">
-                    {decoration.name}
-                  </h2>
-                  <p className="mt-1 text-sm font-semibold text-[#7a6b78]">
-                    {owned
-                      ? 'Your little meadow treasure'
-                      : `Placed by ${decoration.ownerNickname}`}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close decoration"
-                  className="text-lg font-bold text-[#7a6b78]"
-                >
-                  ×
-                </button>
-              </div>
-              {owned ? (
-                <div className="mt-3 flex gap-2">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={onMove}
-                    className="flex-1 rounded-full bg-[#efe8fb] px-3 py-2 text-sm font-extrabold text-[#7056ad] disabled:opacity-60"
-                  >
-                    Move
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={onPutAway}
-                    className="flex-1 rounded-full bg-[#f3eee4] px-3 py-2 text-sm font-extrabold text-[#4a3d55] disabled:opacity-60"
-                  >
-                    Put away
-                  </button>
-                </div>
-              ) : null}
-            </SoftPanel>
-          </motion.div>
-        </motion.div>
+        <>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 id="decoration-title" className="text-base font-extrabold">
+                {decoration.name}
+              </h2>
+              <p className="mt-1 text-sm font-semibold text-ink-soft">
+                {owned
+                  ? 'Your little meadow treasure'
+                  : decoration.ownerNickname
+                    ? `Placed by ${decoration.ownerNickname}`
+                    : 'A quiet meadow fixture'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close decoration"
+              className="text-lg font-bold text-ink-soft"
+            >
+              ×
+            </button>
+          </div>
+          {interactLabel && onInteract ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onInteract}
+              className="kl-btn-soft mt-3 w-full"
+            >
+              {interactLabel}
+            </button>
+          ) : null}
+          {owned ? (
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={onMove}
+                className="kl-btn-soft flex-1"
+              >
+                Move
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={onPutAway}
+                className="kl-btn-secondary flex-1"
+              >
+                Put away
+              </button>
+            </div>
+          ) : null}
+        </>
       ) : null}
-    </AnimatePresence>
+    </AnchoredPopup>
   )
 }

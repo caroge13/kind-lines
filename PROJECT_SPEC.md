@@ -31,12 +31,13 @@ These were approved and should not be reopened unless the user asks.
 | Topic | Decision |
 |---|---|
 | Stack | Vite + React + TypeScript + Tailwind. Motion for UI animation. React Router for invite links. Supabase Free plan for auth and Postgres. Vitest for path-progression tests. No custom server for MVP. |
-| Art direction | Closest to the high-fidelity mock: pastel illustrated meadow, warm cream UI, muted purple CTA. |
+| Art direction | Closest to the high-fidelity mock: pastel illustrated meadow, warm cream UI, sage and moss accents, moss CTA. |
 | Art source | Generated assets now live in the repo. Original sheets stay untouched. |
-| Persistence | Supabase is the source of truth for profiles, worlds, memberships, logs, and wallets. Milestone 2 `localStorage` key `kind-lines.local-world.v1` is preserved and unused. |
+| Persistence | Supabase is the source of truth for profiles, worlds, memberships, logs, wallets, catalogue, slots, and owned decorations. Milestone 2 `localStorage` key `kind-lines.local-world.v1` is preserved and unused. |
+| Deployment | Vercel hosts the SPA. `vercel.json` rewrites all routes to `index.html` so client-side paths such as `/join/:token` work. |
 | Identity | Supabase anonymous auth. Guest nickname and avatar. Account upgrading is deferred. |
 | Worlds | One active meadow per user for MVP. |
-| Avatars | Preset character sprites. Multiple members may share an avatar. Reuse appearances when there are more friends than unique sprites. |
+| Avatars | Preset character sprites. Multiple members may share an avatar. Reuse appearances when there are more friends than unique sprites. Onboarding currently offers Maple, Rio, and Luna only. Cedar, Ivy, and Theo stay idle-only and out of onboarding. |
 | Presence | 7-day window from last seen or latest log. Gentle presence, no streaks or guilt. No “online now” indicators. |
 | World size | 1672 × 941, matching `meadow.png`. |
 | Camera | Cover the viewport, then pan if the scaled world is larger. No automatic follow during the walk. |
@@ -50,19 +51,20 @@ These were approved and should not be reopened unless the user asks.
 | Solo meadow | A one-member world shows a quiet invite cue. No member counts or dashboard stats. |
 | Invites | Member-readable high-entropy tokens, revocable, `/join/:token`. Preview returns only validity and world name. |
 | One world | If a guest already belongs to a meadow, a different invite does not switch worlds. |
-| Seed rewards | First 3 logs in a UTC day earn 12 seeds, then 8, then 5, then 3. Logging stays unlimited. The formula is enforced in `log_kindness` and mirrored in `src/data/seedRewards.ts`. |
-| Walk length | Each kindness log walks the full current `PATH_D`, then the current user returns along the same curve. |
+| Seed rewards | First 3 logs in a UTC day earn 12 seeds, then 8, then 5, then 3. A non-empty note adds 50% of that base reward, with halves rounded up: 18, 12, 8, then 5. Logging stays unlimited. The formula is enforced in `log_kindness` and mirrored in `src/data/seedRewards.ts`. The kindness panel does not advertise the bonus. |
+| Walk length | Each kindness log starts at the nearer end of the current `PATH_D`, walks the full curve, and settles off the far end. After the walk, the player stays at that exit rest until the next kindness log or a refresh. Refresh restores the deterministic lawn slot. |
 | Account upgrade | Deferred. Progress is tied to the anonymous session in this browser. |
 | Local prototype data | Start fresh with Supabase. Do not import or delete `kind-lines.local-world.v1`. |
 | Sync model | Reload-based sharing. No Supabase Realtime unless later requested. |
 | Decorations | The six Milestone 1.5 fixtures remain unowned scenery, spread across the meadow. The same items are also sold in the shop so members can place extra copies. |
-| Shop | Tiny garden shop. Catalogue prices live in Supabase and are mirrored in `src/data/decorations.ts`. Purchases use the server price. |
-| Shop prices | Mushroom 12, watering can 18, potted plant 24, lantern 36, fence 48, bench 60. |
-| Decoration ownership | Each purchase is a distinct owned instance. Copies of the same item are allowed. Owners can move or put away their items. Friends can view, not edit. |
+| Shop | Tiny garden shop, labeled Inventory in the header. Catalogue prices live in Supabase and are mirrored in `src/data/decorations.ts`. Purchases use the server price. |
+| Shop prices | Mushroom 12, lavender 14, pink flowers 14, white flowers 14, mossy rock 16, sunflower 16, hydrangea 18, watering can 18, garden signpost 22, potted plant 24, flowering shrub 26, garden shrub 28, birdbath 34, lantern 36, fence 48, bench 60. |
+| Decoration ownership | Each purchase is a distinct owned instance. Copies of the same item are allowed. Owners can move, put away, or permanently delete their items. Friends can view, not edit. Deletion does not refund seeds. |
 | Placement | 22 predefined lawn slots in world coordinates. Small items fit any slot; medium items need medium or large slots; large items need large slots. One decoration per slot. |
 | Shop sync | Purchases and placements persist in Supabase. Other members see placed items after refresh or revisit. No Realtime. |
 | Path preview | Development-only. Available at `/?pathPreview=1` during `npm run dev`. Hidden in production builds. Does not write Supabase data. |
-| Environmental extras | Butterflies, petals, sparkles, and similar activity effects were deferred from Milestone 5. |
+| Meadow life | Milestone 7 adds lean, smell, and sit poses, flower-smelling, bench-sitting, falling petals, drifting butterflies, and slight plant sway. Sparkles and larger activity effects stay later. |
+| Help and settings | How to Play is a short field guide opened from the header book icon. Settings is nested inside that panel. The old dedicated Settings header button is gone. |
 
 ## MVP loop
 
@@ -75,11 +77,11 @@ These were approved and should not be reopened unless the user asks.
 7. Private seeds are earned.
 8. The world remembers the group’s history.
 
-Steps 1–8 work for a guest in a shared Supabase meadow. The path also softens when recent activity fades, while permanent wear remains. Members can also spend private seeds on garden decorations and place them in the shared meadow. Realtime updates and optional account upgrading are later work.
+Steps 1–8 work for a guest in a shared Supabase meadow. The path also softens when recent activity fades, while permanent wear remains. Members can spend private seeds on garden decorations, place them in the shared meadow, and interact with compatible flowers, plants, and benches. Realtime updates and optional account upgrading are later work.
 
 ## Current product state
 
-A new guest chooses a nickname and avatar, creates or joins a meadow, and enters the shared world. Milestones 1–6 are implemented in the app. Milestone 6 needs the shop migration applied to the live Supabase project before purchases and placement can persist.
+A new guest chooses a nickname and avatar, creates or joins a meadow, and enters the shared world. Milestones 1–7 are implemented. The user confirmed that Milestone 7 works. The next conversation is reserved for final polishes.
 
 Visible now:
 
@@ -89,17 +91,18 @@ Visible now:
 - Dynamic SVG desire path with permanent wear and time-based recent activity
 - Actual world members as sprite friends, placed in deterministic lawn slots
 - Idle or rest poses from 7-day presence
-- The current user’s avatar walks the path when they log kindness
+- The current user’s avatar walks from the nearer path end, deepens the path, and settles off the far end
 - Permanent unowned scenery, plus shop decorations placed by members
-- Header: brand, world name, private seeds, Shop, Invite, Settings
-- Garden shop with catalogue, private seed balance, and personal inventory
-- Slot placement, moving, and putting away owned decorations
+- Header: brand, world name, private seeds, Inventory, Invite, How to Play
+- Inventory with catalogue, private seed balance, and stacked personal inventory
+- Slot placement, moving, putting away, and owner-only permanent deletion of decorations
 - Invite panel with shareable link, Copy Link, and link rotation
 - Join flow at `/join/:token`
 - Kindness logging persisted in Supabase, then the existing walk and path deepen
 - Friend notes from persisted contributions, with current-pose thumbnails, wrapping, scroll, and outside-click dismissal
 - A quiet solo-meadow invite cue when the world still has one member
-- Settings showing nickname, avatar, and browser-saved guest progress
+- How to Play field guide, with Settings nested inside for nickname, avatar, and browser-saved guest progress
+- Flower-smelling, bench-sitting, falling petals, drifting butterflies, and light plant sway
 - Development-only path preview at `/?pathPreview=1`
 
 Still later:
@@ -108,7 +111,8 @@ Still later:
 - Realtime meadow updates
 - Optional environmental activity effects
 - Ambient friend idle motion, if later requested
-- Milestone 7 visual and UX refinements
+- Cedar, Ivy, and Theo, only after they have complete animation sets
+- Final visual and experience polishes, if the user requests them in the next conversation
 
 ## Architecture
 
@@ -121,10 +125,13 @@ src/
   session/SessionProvider.tsx  guest session and bootstrap
   services/kindLinesApi.ts     Supabase RPC layer
   lib/supabase.ts              browser client from env vars
-  components/chrome/           header, CTA, modal, notes, invite, settings, shop, placement, path preview
-  scene/                       meadow, path, avatars, decorations, camera, walk sequence
-  data/                        types, placement, path derivation, shop catalogue, slots, tests
+  components/chrome/           header, CTA, modal, notes, invite, how to play, inventory, placement, path preview, anchored popups
+  components/ui/SoftPanel.tsx  cream panel variants for chrome
+  scene/                       meadow, path, avatars, decorations, camera, walk sequence, meadow life, ambient motion
+  data/                        types, placement, path derivation, shop catalogue, slots, inventory stacking, rewards, meadow interactions, tests
+  index.css                    theme tokens and reusable chrome classes
 supabase/migrations/           schema, RLS, and secure functions
+vercel.json                    SPA rewrite so Vercel serves client-side routes
 ```
 
 Routes:
@@ -141,16 +148,27 @@ State today:
 - Path `baseline`, `vibrancy`, and `reveal` are derived from shared logs and the current time
 - Path evaluation time and meadow state refresh on load, window focus, and when the tab becomes visible
 - Permanent scenery comes from `src/data/meadowScenery.ts`. Shop decorations come from persisted placements.
+- After a kindness walk, the current player’s stand position is kept in React until refresh
+- Flower-smelling, bench-sitting, petals, and butterflies are local browser interactions. They do not write Supabase data
 - Pending invite tokens are held in `sessionStorage` during onboarding
 - Development path preview can override the displayed path without changing logs or seeds
 
 Write path:
 
 1. UI calls `logKindness(worldId, note, clientRequestId)`
-2. `log_kindness` stores the contribution once, awards seeds, and updates the wallet
+2. `log_kindness` stores the contribution once, awards the base seeds plus any reflection bonus, and updates the wallet
 3. Animation starts only after that write succeeds
 4. The seed counter stays at the previous balance until the walk completes
 5. On refresh, path and seeds rebuild from Supabase; the walk does not replay
+
+Shop write path:
+
+1. UI calls `purchaseDecoration(itemId, clientRequestId)`
+2. `purchase_decoration` locks the wallet, reads the server catalogue price, deducts seeds, and creates one owned row
+3. UI calls `placeDecoration(ownedId, slotId)` or `putAwayDecoration(ownedId)`
+4. Placement checks ownership, world membership, slot size, and occupancy
+5. Putting away clears placement without deleting the owned item or refunding seeds
+6. UI calls `deleteDecorations(ownedIds)` to permanently remove unplaced copies. There is no seed refund.
 
 Animation state stays separate from stored contributions.
 
@@ -168,15 +186,17 @@ Secure RPCs:
 - `purchase_decoration`
 - `place_decoration`
 - `put_away_decoration`
+- `delete_decorations`
 
 `get_meadow_state` returns the current world, members, all world logs with timestamps, the current user’s private seed balance, the shop catalogue, lawn slots, the current user’s inventory, and every placed decoration in the world. It also updates the current member’s `last_seen_at`. Path fading uses those log timestamps on the client. All world logs are currently fetched; that is enough for MVP volumes.
 
 Walk lifecycle in `src/scene/useKindnessSequence.ts`:
 
-- `idle` → `preparing` → `walking` → `completing` → `returning` → `idle`
+- `idle` → `preparing` → `walking` → `completing` → `exiting` → `idle`
+- Direction comes from `chooseWalkDirection()` in `src/scene/walkPlan.ts`
+- Exit rest comes from `chooseExitRest()`, avoiding the path and nearby obstacles
 - CTA, modal submit, friend clicks, and Escape stay locked while the sequence is running
-- Reduced motion skips travel and still applies deepen, seeds, and the message
-- The walk rest position is the current user’s deterministic meadow slot
+- Reduced motion skips travel, still applies deepen, seeds, and the message, and snaps the player to the exit rest
 - During the walk, established path look stays at the previous state while fresher wear follows the walker
 
 Path derivation in `src/data/pathProgress.ts`:
@@ -190,6 +210,13 @@ wear = clamp(baseline * 0.78 + vibrancy * 0.28, 0.08, 0.92)
 
 `DesirePath` uses `baseline` and `vibrancy` separately. Baseline drives the lasting dirt core and worn-grass body. Vibrancy drives flattened grass, footprints, and how much lawn shows through. Combined `wear` is used by the walk overlay.
 
+Meadow life in `src/scene/useMeadowLife.ts`:
+
+- Compatible flowers and plants can be smelled; benches can be sat on
+- The current player, and occasionally idle friends, walk to a nearby target, lean, smell or sit, then return
+- Ambient walks pause during kindness walks, placement, and open panels
+- Reduced motion hides petals, butterflies, sway, and ambient walks; a chosen Smell or Sit still appears briefly without travel
+
 Planned later, not built:
 
 - Optional account upgrading
@@ -199,9 +226,10 @@ Planned later, not built:
 
 1. `meadow.png`
 2. SVG desire path
-3. Permanent scenery, placed shop decorations, and friends, sorted together by ground `y`
-4. Placement markers and the placement preview while placing
-5. UI chrome, outside the scaled world
+3. Falling petals and drifting butterflies
+4. Permanent scenery, placed shop decorations, and friends, sorted together by ground `y`
+5. Placement markers and the placement preview while placing
+6. UI chrome, outside the scaled world
 
 ### Camera
 
@@ -245,7 +273,7 @@ Derived, not source of truth:
 
 Path depth and vibrancy are derived from logs on read. Do not add a cron fade job. RLS: members read world data; wallets and seed ledger rows are owner-only. Direct table inserts for memberships, logs, and wallets are denied; those writes go through the secure functions.
 
-The original decoration plan used constrained slots. The current preview uses free world coordinates. Keep coordinates unless the user chooses slots later.
+Decoration placement uses the 22 predefined lawn slots. Permanent scenery stays unowned and is not stored in `owned_decorations`. Shop items store world `x/y` copied from the chosen slot. Direct table writes for owned decorations are denied; purchases, placement, and deletion go through the secure functions.
 
 ## Milestone plan
 
@@ -264,21 +292,25 @@ CTA → optional note or “just take a step” → walk the full `PATH_D` → p
 Guest onboarding, anonymous auth, create/join meadow, invite links, shared logs, private seeds, live member avatars and notes. Also absorbed the earlier friends/notes and persistence goals.
 
 **M4 — Social presence and friend interactions.** Done.  
-Friend-panel behavior, pose-accurate notes, quieter rest status, mobile notes placement, hover/selection polish, and a one-member invite cue. Ambient idle motion, extra lawn slots, and realtime were left for later.
+Friend-panel behavior, pose-accurate notes, quieter rest status, mobile notes placement, hover/selection polish, and a one-member invite cue. Extra lawn slots and realtime were left for later. Ambient meadow life later landed in Milestone 7.
 
 **M5 — Living path progression and gentle fading.** Done.  
-Permanent baseline from cumulative logs, continuous timestamp decay for recent activity, grassy regrowth on quiet paths, preserved footstep reveal, Vitest coverage, and a development-only path preview. Environmental extras were deferred.
+Permanent baseline from cumulative logs, continuous timestamp decay for recent activity, grassy regrowth on quiet paths, preserved footstep reveal, Vitest coverage, and a development-only path preview.
 
-**M6 — Seeds shop, decorations, and world customization.** Implemented, pending live migration and review.  
+**M6 — Seeds shop, decorations, and world customization.** Done and verified.  
 Garden shop, private purchases, personal inventory, slot placement, owner move/put-away, and shared persisted decorations.
+
+**M7 — Visual and experience polish.** Done and verified.  
+Nearest-endpoint walking and anchored popups; Inventory stacking and deletion; the 50% reflection bonus and How to Play field guide; the cream / sage / blush visual system; character smell/sit interactions and subtle meadow motion. The user confirmed that everything works.
 
 **Next planned work**
 
-Milestone 7 is reserved for visual and UX refinements after a separate design review. Remaining later goals:
+Final polishes, if the user requests them in the next conversation. Remaining later goals:
 
 - Optional account upgrading, if requested
 - Optional environmental activity effects, if requested
 - Realtime sync, only if later requested
+- Cedar, Ivy, and Theo, only after complete animation sets exist
 
 ## Commands
 
@@ -309,6 +341,11 @@ Environment:
 
 Milestone 2 local prototype data remains in `kind-lines.local-world.v1` and is no longer read.
 
+Vercel:
+
+- `vercel.json` rewrites `/(.*)` to `/index.html`
+- This is required for client-side routes such as `/join/:token`
+
 ## Current milestone
 
-Milestone 6 is implemented in the client and in `supabase/migrations/20261221_milestone6_shop_decorations.sql`. Run that migration on the live project, then review the shop, inventory, and placement flow. Do not start Milestone 7 until that review.
+Milestones 1–7 are complete. The user confirmed that Milestone 7 works. Do not start later work until the user asks. The next conversation is for final polishes.

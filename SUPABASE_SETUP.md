@@ -48,6 +48,30 @@ If the Milestone 3 schema is already in place:
 
 The Milestone 6 script is also safe to re-run.
 
+## 4c. Add the Milestone 7 shop and inventory updates
+
+If the Milestone 6 schema is already in place:
+
+1. Open **SQL Editor**.
+2. Click **New query**.
+3. Paste the full contents of `supabase/migrations/20261223_milestone7_inventory_shop.sql`.
+4. Click **Run**.
+5. Refresh Kind Lines. The expanded shop and permanent item deletion need this migration.
+
+The Milestone 7 script is also safe to re-run.
+
+## 4d. Add the Milestone 7 reflection bonus
+
+If kindness logging already works:
+
+1. Open **SQL Editor**.
+2. Click **New query**.
+3. Paste the full contents of `supabase/migrations/20261223_milestone7_reflection_bonus.sql`.
+4. Click **Run**.
+5. Refresh Kind Lines. Notes then earn 50% more seeds. Past logs keep their original rewards.
+
+The reflection-bonus script is also safe to re-run.
+
 ## 5. Copy the public API keys
 
 1. Open **Project Settings → API**.

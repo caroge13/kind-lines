@@ -11,6 +11,7 @@ type DecorationSpriteProps = {
   interactive?: boolean
   selected?: boolean
   settling?: boolean
+  sway?: boolean
   label?: string
   onSelect?: () => void
 }
@@ -27,6 +28,7 @@ export function DecorationSprite({
   interactive = false,
   selected = false,
   settling = false,
+  sway = false,
   label,
   onSelect,
 }: DecorationSpriteProps) {
@@ -47,8 +49,10 @@ export function DecorationSprite({
       alt=""
       draggable={false}
       className={`h-full w-full max-w-none select-none ${
-        selected ? 'drop-shadow-[0_0_10px_rgba(139,114,196,0.5)]' : ''
-      } ${settling ? 'animate-[kind-settle_420ms_ease-out]' : ''}`}
+        selected ? 'drop-shadow-[0_0_10px_rgba(111,139,92,0.5)]' : ''
+      } ${settling ? 'animate-[kind-settle_420ms_ease-out]' : ''} ${
+        sway ? 'kl-sway' : ''
+      }`}
     />
   )
 

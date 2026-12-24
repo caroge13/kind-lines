@@ -170,18 +170,18 @@ export function JoinWorldPage() {
   return (
     <MeadowBackdropScreen>
       <h1 className="text-xl font-extrabold">Join {preview.worldName}?</h1>
-      <p className="mt-2 text-sm font-semibold text-[#7a6b78]">
+      <p className="mt-2 text-sm font-semibold text-ink-soft">
         Come grow a little kindness with them. You can start walking the path as
         soon as you enter.
       </p>
       {error ? (
-        <p className="mt-4 text-sm font-semibold text-[#9a4d5c]">{error}</p>
+        <p className="mt-4 text-sm font-semibold text-danger">{error}</p>
       ) : null}
       <button
         type="button"
         disabled={busy}
         onClick={() => void join()}
-        className="mt-5 w-full rounded-full bg-gradient-to-b from-[#9b82d4] to-[#7056ad] px-5 py-3 text-sm font-extrabold text-white shadow-[0_16px_30px_rgba(112,86,173,0.35)] disabled:opacity-70"
+        className="kl-btn-primary mt-5 w-full py-3"
       >
         {busy ? 'Joining…' : 'Join this meadow'}
       </button>

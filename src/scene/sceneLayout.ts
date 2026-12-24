@@ -39,6 +39,17 @@ export function clamp(value: number, min: number, max: number) {
 }
 
 /** Start with the path near the visual center, especially on narrow screens. */
+export function worldToScreen(
+  worldX: number,
+  worldY: number,
+  camera: { panX: number; panY: number; scale: number },
+) {
+  return {
+    x: camera.panX + worldX * camera.scale,
+    y: camera.panY + worldY * camera.scale,
+  }
+}
+
 export function getInitialPan(
   viewportWidth: number,
   viewportHeight: number,

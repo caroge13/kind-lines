@@ -1,4 +1,4 @@
-import { countLogsToday, seedsForLogToday } from './seedRewards'
+import { countLogsToday, seedsForKindnessLog } from './seedRewards'
 import type { KindnessContribution, LocalWorldState } from './types'
 
 /** Milestone 2 prototype key. Preserved on disk and no longer read by the app. */
@@ -64,7 +64,7 @@ export function recordKindness(
       id: createContributionId(),
       note: trimmed,
       createdAt: now.toISOString(),
-      seedsAwarded: seedsForLogToday(logsToday),
+      seedsAwarded: seedsForKindnessLog(logsToday, trimmed),
     }
 
     const nextWorld: LocalWorldState = {

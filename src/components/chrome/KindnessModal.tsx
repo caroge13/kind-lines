@@ -45,7 +45,7 @@ export function KindnessModal({
     <AnimatePresence>
       {open ? (
         <motion.div
-          className="absolute inset-0 z-30 flex items-end justify-center bg-[#4a3d55]/20 p-4 pb-28 sm:items-center sm:pb-4"
+          className="kl-overlay-strong absolute inset-0 z-30 flex items-end justify-center p-4 pb-28 sm:items-center sm:pb-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -59,20 +59,23 @@ export function KindnessModal({
             onClick={(event) => event.stopPropagation()}
             className="w-full max-w-md"
           >
-            <SoftPanel className="relative p-5 sm:p-6">
+            <SoftPanel variant="journal" className="relative p-5 sm:p-6">
               <button
                 type="button"
                 onClick={close}
                 disabled={busy}
                 aria-label="Close kindness note"
-                className="absolute top-4 right-4 text-lg font-bold text-[#7a6b78] disabled:opacity-40"
+                className="absolute top-4 right-4 text-lg font-bold text-ink-soft disabled:opacity-40"
               >
                 ×
               </button>
-              <h2 className="pr-8 text-xl font-extrabold">
+              <p className="text-[11px] font-extrabold tracking-wide text-earth uppercase">
+                Meadow journal
+              </p>
+              <h2 className="mt-1 pr-8 text-xl font-extrabold">
                 What kind thing did you do today?
               </h2>
-              <p className="mt-1 text-sm font-semibold text-[#7a6b78]">
+              <p className="mt-1 text-sm font-semibold text-ink-soft">
                 A short note is optional. You can also just take a step.
               </p>
               <label className="mt-4 block">
@@ -90,21 +93,21 @@ export function KindnessModal({
                     }
                   }}
                   placeholder="Checked in on a friend, helped someone out..."
-                  className="h-28 w-full resize-none rounded-2xl border border-[#eadfce] bg-white/80 px-4 py-3 text-sm font-semibold text-[#4a3d55] outline-none placeholder:text-[#b0a3a4] focus:border-[#cbb8ef] disabled:opacity-60"
+                  className="kl-field h-28 resize-none px-4 py-3 text-sm font-semibold disabled:opacity-60"
                 />
               </label>
-              <div className="mt-1 text-right text-xs font-bold text-[#7a6b78]">
+              <div className="mt-1 text-right text-xs font-bold text-ink-soft">
                 {note.length}/200
               </div>
               {error ? (
-                <p className="mt-3 text-sm font-semibold text-[#9a4d5c]">{error}</p>
+                <p className="mt-3 text-sm font-semibold text-danger">{error}</p>
               ) : null}
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                 <button
                   type="button"
                   onClick={() => submit(true)}
                   disabled={busy}
-                  className="flex-1 rounded-full bg-[#efe8fb] px-4 py-3 text-sm font-extrabold text-[#7056ad] transition hover:bg-[#e6dcf8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b72c4] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="kl-btn-soft flex-1 py-3"
                 >
                   Leave a note
                 </button>
@@ -112,12 +115,12 @@ export function KindnessModal({
                   type="button"
                   onClick={() => submit(false)}
                   disabled={busy}
-                  className="flex-1 rounded-full bg-[#f3eee4] px-4 py-3 text-sm font-extrabold text-[#4a3d55] transition hover:bg-[#ebe3d4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8b72c4] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="kl-btn-secondary flex-1 py-3"
                 >
                   Just take a step
                 </button>
               </div>
-              <p className="mt-3 text-center text-xs font-semibold text-[#7a6b78]">
+              <p className="mt-3 text-center text-xs font-semibold text-ink-soft">
                 Your avatar will walk the path, with or without a note.
               </p>
             </SoftPanel>

@@ -18,6 +18,7 @@ const FRIENDLY_ERRORS: Record<string, string> = {
   not_owner: 'Only the friend who placed this can move it.',
   decoration_missing: 'That decoration is no longer in the meadow.',
   shop_unready: 'The garden shop is not ready yet. Please try again after setup.',
+  delete_unready: 'Letting treasures go is not ready yet. Please try again after setup.',
 }
 
 export function friendlyError(error: unknown, fallback: string) {

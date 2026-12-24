@@ -7,6 +7,7 @@ type FriendAvatarProps = {
   active?: boolean
   facing?: 1 | -1
   bob?: number
+  walkFrame?: number
   interactive?: boolean
   onSelect: () => void
 }
@@ -17,15 +18,25 @@ export function FriendAvatar({
   active = false,
   facing = 1,
   bob = 0,
+  walkFrame = 0,
   interactive = true,
   onSelect,
 }: FriendAvatarProps) {
-  const sprite = getCharacterSprite(friend.characterKey, friend.pose, friend.id)
-  const targetHeight = friend.pose === 'rest' ? 118 : 132
+  const resolvedFacing = friend.facing ?? facing
+  const resolvedBob = friend.bob ?? bob
+  const resolvedWalkFrame = friend.walkFrame ?? walkFrame
+  const sprite = getCharacterSprite(
+    friend.characterKey,
+    friend.pose,
+    friend.id,
+    resolvedWalkFrame,
+  )
+  const targetHeight =
+    friend.pose === 'rest' || friend.pose === 'sit' ? 118 : 132
   const scale = targetHeight / sprite.height
   const width = sprite.width * scale * worldScale
   const height = sprite.height * scale * worldScale
-  const anchorX = facing === 1 ? sprite.anchorX : 1 - sprite.anchorX
+  const anchorX = resolvedFacing === 1 ? sprite.anchorX : 1 - sprite.anchorX
 
   return (
     <button
@@ -40,24 +51,24 @@ export function FriendAvatar({
         height,
         left: friend.x * worldScale - width * anchorX,
         top: friend.y * worldScale - height * sprite.anchorY,
-        zIndex: Math.round(friend.y),
+        zIndex: Math.round(friend.sortY ?? friend.y),
       }}
       aria-label={`Open ${friend.name}'s recent kindnesses`}
     >
-      <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 rounded-full bg-[#fffaf3]/95 px-2.5 py-0.5 text-xs font-bold text-[#4a3d55] shadow-sm group-hover:block group-focus-visible:block">
+      <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 rounded-full bg-panel/95 px-2.5 py-0.5 text-xs font-bold text-ink shadow-sm group-hover:block group-focus-visible:block">
         {friend.name}
       </span>
       <img
         src={sprite.src}
         alt=""
         draggable={false}
-        className={`h-full w-full max-w-none select-none drop-shadow-[0_8px_10px_rgba(74,61,85,0.22)] ${
+        className={`h-full w-full max-w-none select-none drop-shadow-[0_8px_10px_rgba(61,52,44,0.22)] ${
           interactive
             ? 'transition duration-200 group-hover:-translate-y-1 group-focus-visible:-translate-y-1'
             : ''
-        } ${active ? 'scale-105 drop-shadow-[0_0_10px_rgba(139,114,196,0.45)]' : ''}`}
+        } ${active ? 'scale-105 drop-shadow-[0_0_10px_rgba(111,139,92,0.5)]' : ''}`}
         style={{
-          transform: `translateY(${-bob}px) scaleX(${facing})`,
+          transform: `translateY(${-resolvedBob}px) scaleX(${resolvedFacing})`,
         }}
       />
     </button>

@@ -1,4 +1,4 @@
-export type AvatarPose = 'idle' | 'walk' | 'rest'
+export type AvatarPose = 'idle' | 'walk' | 'rest' | 'lean' | 'smell' | 'sit'
 
 export type CharacterKey = 'maple' | 'rio' | 'luna'
 
@@ -19,6 +19,10 @@ export type Friend = {
   x: number
   y: number
   notes: KindnessNote[]
+  facing?: 1 | -1
+  bob?: number
+  walkFrame?: number
+  sortY?: number
 }
 
 export type PathProgress = {
@@ -37,6 +41,14 @@ export type PathWalkReveal = {
   current: number
   /** Wear to paint behind the walker. */
   wear: number
+}
+
+export type MeadowCamera = {
+  panX: number
+  panY: number
+  scale: number
+  viewportWidth: number
+  viewportHeight: number
 }
 
 export type DecorationPlacement = {
@@ -74,4 +86,4 @@ export type WalkPhase =
   | 'preparing'
   | 'walking'
   | 'completing'
-  | 'returning'
+  | 'exiting'
