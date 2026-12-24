@@ -94,12 +94,10 @@ export function AnchoredPopup({
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             onClick={(event) => event.stopPropagation()}
           >
-            {layout ? <PopupPointer layout={layout} tone={tone} /> : null}
+            {layout ? <PopupPointer layout={layout} /> : null}
             <SoftPanel
               variant={tone}
-              className={`relative flex max-h-[min(28rem,calc(100dvh-11rem))] min-h-0 flex-col overflow-hidden ${
-                tone === 'menu' ? 'p-3' : 'p-4'
-              }`}
+              className="relative flex max-h-[min(28rem,calc(100dvh-11rem))] min-h-0 flex-col overflow-hidden px-1 py-0.5"
             >
               {children}
             </SoftPanel>
@@ -125,47 +123,40 @@ function anchorPoint(
 
 function PopupPointer({
   layout,
-  tone,
 }: {
   layout: {
     pointerSide: 'top' | 'right' | 'bottom' | 'left'
     pointerOffset: number
   }
-  tone: 'speech' | 'menu'
 }) {
-  const base =
-    tone === 'speech'
-      ? 'pointer-events-none absolute h-3 w-3 rotate-45 border border-blush/80 bg-panel/96'
-      : 'pointer-events-none absolute h-3 w-3 rotate-45 border border-earth/25 bg-panel/96'
-
   if (layout.pointerSide === 'bottom') {
     return (
       <span
-        className={`${base} border-t-0 border-l-0`}
-        style={{ left: layout.pointerOffset - 6, bottom: -6 }}
+        className="kl-pointer"
+        style={{ left: layout.pointerOffset - 6, bottom: -5 }}
       />
     )
   }
   if (layout.pointerSide === 'top') {
     return (
       <span
-        className={`${base} border-b-0 border-r-0`}
-        style={{ left: layout.pointerOffset - 6, top: -6 }}
+        className="kl-pointer"
+        style={{ left: layout.pointerOffset - 6, top: -5 }}
       />
     )
   }
   if (layout.pointerSide === 'left') {
     return (
       <span
-        className={`${base} border-t-0 border-r-0`}
-        style={{ top: layout.pointerOffset - 6, left: -6 }}
+        className="kl-pointer"
+        style={{ top: layout.pointerOffset - 6, left: -5 }}
       />
     )
   }
   return (
     <span
-      className={`${base} border-b-0 border-l-0`}
-      style={{ top: layout.pointerOffset - 6, right: -6 }}
+      className="kl-pointer"
+      style={{ top: layout.pointerOffset - 6, right: -5 }}
     />
   )
 }

@@ -181,7 +181,7 @@ export function JoinWorldPage() {
         type="button"
         disabled={busy}
         onClick={() => void join()}
-        className="kl-btn-primary mt-5 w-full py-3"
+        className="kl-btn-primary mt-5 w-full"
       >
         {busy ? 'Joining…' : 'Join this meadow'}
       </button>

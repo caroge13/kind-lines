@@ -21,7 +21,7 @@ export function StatusPage({
         <button
           type="button"
           onClick={onAction}
-          className="kl-btn-soft mt-5 w-full py-3"
+          className="kl-btn-soft mt-5 w-full"
         >
           {actionLabel}
         </button>

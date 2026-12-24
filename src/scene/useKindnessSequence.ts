@@ -8,20 +8,24 @@ import type {
   PathWalkReveal,
   WalkPhase,
 } from '../data/types'
+import { pointAtPathProgress } from './pathGeometry'
 import {
-  facingFromAngle,
-  pointAtPathProgress,
-} from './pathGeometry'
+  facingFromTravel,
+  needsTurn,
+  TURN_MS,
+  walkFrameAtElapsed,
+  type Facing,
+} from './locomotion'
 import {
   chooseExitRest,
   chooseWalkDirection,
   type WalkObstacle,
 } from './walkPlan'
 
-const PREPARE_MS = 520
-const WALK_MS = 4000
+const PREPARE_MS = 980
+const WALK_MS = 9800
 const COMPLETE_MS = 780
-const EXIT_MS = 520
+const EXIT_MS = 1180
 
 export type PlayerRest = {
   x: number
@@ -32,7 +36,7 @@ export type KindnessSequenceView = {
   phase: WalkPhase
   locked: boolean
   player: Pick<Friend, 'x' | 'y' | 'pose' | 'status'>
-  facing: 1 | -1
+  facing: Facing
   bob: number
   walkFrame: number
   path: PathProgress | null
@@ -48,6 +52,8 @@ type PlayArgs = {
   contributionCount: number
   previousSeedBalance: number
   obstacles?: WalkObstacle[]
+  from?: PlayerRest
+  fromFacing?: Facing
 }
 
 type SequenceOptions = {
@@ -126,7 +132,8 @@ export function useKindnessSequence({
       playingRef.current = true
       clearPlayback()
 
-      const playerRest = restRef.current
+      const playerRest = args.from ?? restRef.current
+      restRef.current = playerRest
       const reducedMotion = window.matchMedia(
         '(prefers-reduced-motion: reduce)',
       ).matches
@@ -142,20 +149,19 @@ export function useKindnessSequence({
       const nextWear = pathWear(args.toPath)
       const freshWear = Math.min(1, Math.max(nextWear, previousWear + 0.16))
       const message = encouragementForCount(args.contributionCount)
-      const travelFacing = (progress: number) => {
-        const point = pointAtPathProgress(progress)
-        return walkStart <= walkEnd
-          ? facingFromAngle(point.angle)
-          : facingFromAngle(point.angle + 180)
-      }
-
+      let facing: Facing = args.fromFacing ?? 1
+      const startFacing = facingFromTravel(
+        facing,
+        playerRest.x,
+        walkStartPoint.x,
+      )
       const finish = (settled: PlayerRest) => {
         playingRef.current = false
         restRef.current = settled
         onSettledRef.current?.(settled)
         setView({
           ...idleView(settled),
-          facing: settled.x >= walkEndPoint.x ? 1 : -1,
+          facing: facingFromTravel(facing, walkEndPoint.x, settled.x),
           feedback: { message, seeds: args.seedsAwarded },
         })
         const hide = window.setTimeout(() => {
@@ -176,7 +182,7 @@ export function useKindnessSequence({
             pose: 'idle',
             status: 'Standing by the path',
           },
-          facing: exitRest.x >= walkEndPoint.x ? 1 : -1,
+          facing: facingFromTravel(1, walkEndPoint.x, exitRest.x),
           bob: 0,
           walkFrame: 0,
           path: args.toPath,
@@ -207,6 +213,185 @@ export function useKindnessSequence({
         frameRef.current = requestAnimationFrame(tick)
       }
 
+      const startExit = () => {
+        const exitFacing = facingFromTravel(
+          facing,
+          walkEndPoint.x,
+          exitRest.x,
+        )
+        const walkOff = () => {
+          facing = exitFacing
+          setView((current) => ({
+            ...current,
+            phase: 'exiting',
+            path: args.toPath,
+            facing,
+            player: {
+              ...current.player,
+              pose: 'walk',
+              status: 'Stepping off the path',
+            },
+          }))
+          const exitStarted = performance.now()
+          runPhase(
+            EXIT_MS,
+            (t) => {
+              const walking = t < 0.82
+              const x = lerp(walkEndPoint.x, exitRest.x, t)
+              setView((current) => ({
+                ...current,
+                bob: walking ? stepBob(t, 1.2) : 0,
+                walkFrame: walking
+                  ? walkFrameAtElapsed(performance.now() - exitStarted)
+                  : 0,
+                facing,
+                player: {
+                  ...current.player,
+                  pose: walking ? 'walk' : 'idle',
+                  x,
+                  y: lerp(walkEndPoint.y, exitRest.y, t),
+                },
+              }))
+            },
+            () => finish(exitRest),
+          )
+        }
+
+        if (needsTurn(facing, exitFacing)) {
+          facing = exitFacing
+          setView((current) => ({
+            ...current,
+            facing,
+            bob: 0,
+            walkFrame: 0,
+            player: {
+              ...current.player,
+              pose: 'idle',
+              status: 'Turning to step aside',
+            },
+          }))
+          const turn = window.setTimeout(walkOff, TURN_MS)
+          timersRef.current.push(turn)
+          return
+        }
+
+        walkOff()
+      }
+
+      const beginWalk = () => {
+        facing = startFacing
+        setView({
+          phase: 'preparing',
+          locked: true,
+          player: {
+            x: playerRest.x,
+            y: playerRest.y,
+            pose: 'idle',
+            status: 'Stepping onto the path',
+          },
+          facing,
+          bob: 0,
+          walkFrame: 0,
+          path: args.fromPath,
+          walk: { start: walkStart, current: walkStart, wear: freshWear },
+          feedback: null,
+          holdSeedBalance: args.previousSeedBalance,
+        })
+
+        const prepareStarted = performance.now()
+        runPhase(
+          PREPARE_MS,
+          (t) => {
+            const walking = t > 0.28
+            const x = lerp(playerRest.x, walkStartPoint.x, t)
+            setView((current) => ({
+              ...current,
+              facing,
+              bob: walking ? stepBob(t, 1.2) : 0,
+              walkFrame: walking
+                ? walkFrameAtElapsed(performance.now() - prepareStarted)
+                : 0,
+              player: {
+                ...current.player,
+                x,
+                y: lerp(playerRest.y, walkStartPoint.y, t),
+                pose: walking ? 'walk' : 'idle',
+              },
+            }))
+          },
+          () => {
+            setView((current) => ({
+              ...current,
+              phase: 'walking',
+              player: {
+                ...current.player,
+                pose: 'walk',
+                status: 'Walking the path',
+              },
+            }))
+
+            const walkStarted = performance.now()
+            runPhase(
+              WALK_MS,
+              (t) => {
+                const progress = lerp(walkStart, walkEnd, t)
+                const point = pointAtPathProgress(progress)
+                setView((current) => ({
+                  ...current,
+                  facing,
+                  bob: stepBob(t, 1.4),
+                  walkFrame: walkFrameAtElapsed(performance.now() - walkStarted),
+                  player: {
+                    ...current.player,
+                    x: point.x,
+                    y: point.y,
+                    pose: 'walk',
+                  },
+                  walk: {
+                    start: walkStart,
+                    current: progress,
+                    wear: freshWear,
+                  },
+                }))
+              },
+              () => {
+                setView((current) => ({
+                  ...current,
+                  phase: 'completing',
+                  bob: 0,
+                  walkFrame: 0,
+                  walk: null,
+                  holdSeedBalance: null,
+                  feedback: { message, seeds: args.seedsAwarded },
+                  facing,
+                  player: {
+                    x: walkEndPoint.x,
+                    y: walkEndPoint.y,
+                    pose: 'idle',
+                    status: 'Standing by the path',
+                  },
+                }))
+
+                runPhase(
+                  COMPLETE_MS,
+                  (t) => {
+                    setView((current) => ({
+                      ...current,
+                      path: {
+                        baseline: lerp(args.fromPath.baseline, args.toPath.baseline, t),
+                        vibrancy: lerp(args.fromPath.vibrancy, args.toPath.vibrancy, t),
+                        reveal: 1,
+                      },
+                    }))
+                  },
+                  () => startExit(),
+                )
+              },
+            )
+          },
+        )
+      }
+
       setView({
         phase: 'preparing',
         locked: true,
@@ -214,9 +399,11 @@ export function useKindnessSequence({
           x: playerRest.x,
           y: playerRest.y,
           pose: 'idle',
-          status: 'Stepping onto the path',
+          status: needsTurn(facing, startFacing)
+            ? 'Turning toward the path'
+            : 'Stepping onto the path',
         },
-        facing: walkStartPoint.x >= playerRest.x ? 1 : -1,
+        facing,
         bob: 0,
         walkFrame: 0,
         path: args.fromPath,
@@ -225,124 +412,17 @@ export function useKindnessSequence({
         holdSeedBalance: args.previousSeedBalance,
       })
 
-      runPhase(
-        PREPARE_MS,
-        (t) => {
-          const walking = t > 0.42
-          setView((current) => ({
-            ...current,
-            facing: walkStartPoint.x >= playerRest.x ? 1 : -1,
-            bob: walking ? stepBob(t, 1.6) : 0,
-            walkFrame: walking ? walkFrameAt(t) : 0,
-            player: {
-              ...current.player,
-              x: lerp(playerRest.x, walkStartPoint.x, t),
-              y: lerp(playerRest.y, walkStartPoint.y, t),
-              pose: walking ? 'walk' : 'idle',
-            },
-          }))
-        },
-        () => {
-          setView((current) => ({
-            ...current,
-            phase: 'walking',
-            player: {
-              ...current.player,
-              pose: 'walk',
-              status: 'Walking the path',
-            },
-          }))
-
-          runPhase(
-            WALK_MS,
-            (t) => {
-              const progress = lerp(walkStart, walkEnd, t)
-              const point = pointAtPathProgress(progress)
-              setView((current) => ({
-                ...current,
-                facing: travelFacing(progress),
-                bob: stepBob(t, 2),
-                walkFrame: walkFrameAt(t),
-                player: {
-                  ...current.player,
-                  x: point.x,
-                  y: point.y,
-                  pose: 'walk',
-                },
-                walk: {
-                  start: walkStart,
-                  current: progress,
-                  wear: freshWear,
-                },
-              }))
-            },
-            () => {
-              setView((current) => ({
-                ...current,
-                phase: 'completing',
-                bob: 0,
-                walkFrame: 0,
-                walk: null,
-                holdSeedBalance: null,
-                feedback: { message, seeds: args.seedsAwarded },
-                facing: exitRest.x >= walkEndPoint.x ? 1 : -1,
-                player: {
-                  x: walkEndPoint.x,
-                  y: walkEndPoint.y,
-                  pose: 'idle',
-                  status: 'Standing by the path',
-                },
-              }))
-
-              runPhase(
-                COMPLETE_MS,
-                (t) => {
-                  setView((current) => ({
-                    ...current,
-                    path: {
-                      baseline: lerp(args.fromPath.baseline, args.toPath.baseline, t),
-                      vibrancy: lerp(args.fromPath.vibrancy, args.toPath.vibrancy, t),
-                      reveal: 1,
-                    },
-                  }))
-                },
-                () => {
-                  setView((current) => ({
-                    ...current,
-                    phase: 'exiting',
-                    path: args.toPath,
-                    player: {
-                      ...current.player,
-                      pose: 'walk',
-                      status: 'Stepping off the path',
-                    },
-                  }))
-
-                  runPhase(
-                    EXIT_MS,
-                    (t) => {
-                      const walking = t < 0.78
-                      setView((current) => ({
-                        ...current,
-                        bob: walking ? stepBob(t, 1.4) : 0,
-                        walkFrame: walking ? walkFrameAt(t) : 0,
-                        facing: exitRest.x >= walkEndPoint.x ? 1 : -1,
-                        player: {
-                          ...current.player,
-                          pose: walking ? 'walk' : 'idle',
-                          x: lerp(walkEndPoint.x, exitRest.x, t),
-                          y: lerp(walkEndPoint.y, exitRest.y, t),
-                        },
-                      }))
-                    },
-                    () => finish(exitRest),
-                  )
-                },
-              )
-            },
-          )
-        },
-      )
+      if (needsTurn(facing, startFacing)) {
+        facing = startFacing
+        setView((current) => ({
+          ...current,
+          facing,
+        }))
+        const turn = window.setTimeout(beginWalk, TURN_MS)
+        timersRef.current.push(turn)
+      } else {
+        beginWalk()
+      }
 
       return true
     },
@@ -364,6 +444,3 @@ function stepBob(t: number, amount: number) {
   return Math.abs(Math.sin(t * Math.PI * 12)) * amount
 }
 
-function walkFrameAt(t: number) {
-  return Math.floor(t * 16) % 2
-}

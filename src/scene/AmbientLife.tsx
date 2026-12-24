@@ -66,7 +66,7 @@ export function AmbientLife({ worldScale, compact = false }: AmbientLifeProps) {
 
   const petals = compact ? PETALS.slice(0, 3) : PETALS
   const visibleButterflies = compact ? butterflies.slice(0, 1) : butterflies
-  const petalSize = Math.max(10, 16 * worldScale)
+  const petalSize = Math.max(18, 28 * worldScale)
   const butterflySize = Math.max(16, 28 * worldScale)
 
   return (

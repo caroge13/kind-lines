@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { MEMBER_SLOTS } from './memberPlacement'
 import { MEADOW_SCENERY } from './meadowScenery'
@@ -9,6 +11,48 @@ import {
   slotFitsItem,
 } from './decorations'
 
+function readMigration(fileName: string) {
+  return readFileSync(resolve('supabase/migrations', fileName), 'utf8')
+}
+
+function parseCatalog(sql: string) {
+  const items = new Map<
+    string,
+    {
+      name: string
+      price: number
+      assetKey: string
+      scale: number
+      sizeClass: string
+    }
+  >()
+  const pattern =
+    /\('([^']+)',\s*'([^']+)',\s*(\d+),\s*'([^']+)',\s*([0-9.]+),\s*'([^']+)',\s*true\)/g
+  for (const match of sql.matchAll(pattern)) {
+    items.set(match[1], {
+      name: match[2],
+      price: Number(match[3]),
+      assetKey: match[4],
+      scale: Number(match[5]),
+      sizeClass: match[6],
+    })
+  }
+  return items
+}
+
+function parseSlots(sql: string) {
+  const slots = new Map<string, { x: number; y: number; sizeClass: string }>()
+  const pattern = /\('(slot-\d+)',\s*(\d+),\s*(\d+),\s*'([^']+)'\)/g
+  for (const match of sql.matchAll(pattern)) {
+    slots.set(match[1], {
+      x: Number(match[2]),
+      y: Number(match[3]),
+      sizeClass: match[4],
+    })
+  }
+  return slots
+}
+
 function distance(
   a: { x: number; y: number },
   b: { x: number; y: number },
@@ -17,6 +61,41 @@ function distance(
 }
 
 describe('decoration catalogue', () => {
+  it('matches the SQL catalogue seed data', () => {
+    const sqlCatalog = parseCatalog(
+      [
+        readMigration('20261221_milestone6_shop_decorations.sql'),
+        readMigration('20261223_milestone7_inventory_shop.sql'),
+      ].join('\n'),
+    )
+
+    expect(sqlCatalog.size).toBe(DECORATION_CATALOG.length)
+    for (const item of DECORATION_CATALOG) {
+      expect(sqlCatalog.get(item.id)).toEqual({
+        name: item.name,
+        price: item.price,
+        assetKey: item.assetKey,
+        scale: item.scale,
+        sizeClass: item.sizeClass,
+      })
+    }
+  })
+
+  it('matches the SQL slot seed data', () => {
+    const sqlSlots = parseSlots(
+      readMigration('20261221_milestone6_shop_decorations.sql'),
+    )
+
+    expect(sqlSlots.size).toBe(DECORATION_SLOTS.length)
+    for (const slot of DECORATION_SLOTS) {
+      expect(sqlSlots.get(slot.id)).toEqual({
+        x: slot.x,
+        y: slot.y,
+        sizeClass: slot.sizeClass,
+      })
+    }
+  })
+
   it('keeps the approved shop items and prices', () => {
     expect(DECORATION_CATALOG.map((item) => [item.id, item.price])).toEqual([
       ['mushroom', 12],

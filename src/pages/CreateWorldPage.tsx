@@ -54,7 +54,7 @@ export function CreateWorldPage({ onCreated }: CreateWorldPageProps) {
         type="button"
         disabled={busy}
         onClick={() => void submit()}
-        className="kl-btn-primary mt-5 w-full py-3"
+        className="kl-btn-primary mt-5 w-full"
       >
         {busy ? 'Creating…' : 'Enter the meadow'}
       </button>

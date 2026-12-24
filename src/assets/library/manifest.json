@@ -178,21 +178,21 @@
     "src": "/src/assets/library/characters/maple-walk-2.png",
     "width": 98,
     "height": 146,
-    "anchorX": 0.4676,
+    "anchorX": 0.5324,
     "anchorY": 0.9658
   },
   "characters/rio-walk-2": {
     "src": "/src/assets/library/characters/rio-walk-2.png",
     "width": 102,
     "height": 164,
-    "anchorX": 0.5146,
+    "anchorX": 0.4854,
     "anchorY": 0.9756
   },
   "characters/luna-walk-2": {
     "src": "/src/assets/library/characters/luna-walk-2.png",
     "width": 109,
     "height": 156,
-    "anchorX": 0.4339,
+    "anchorX": 0.5661,
     "anchorY": 0.9744
   },
   "decorations/birdbath": {
@@ -341,5 +341,159 @@
     "height": 66,
     "anchorX": 0.3333,
     "anchorY": 0.9394
+  },
+  "characters/cedar-idle": {
+    "src": "/src/assets/library/characters/cedar-idle.png",
+    "width": 253,
+    "height": 469,
+    "anchorX": 0.5771,
+    "anchorY": 0.9915
+  },
+  "characters/cedar-walk": {
+    "src": "/src/assets/library/characters/cedar-walk.png",
+    "width": 284,
+    "height": 463,
+    "anchorX": 0.6373,
+    "anchorY": 0.9914
+  },
+  "characters/cedar-walk-2": {
+    "src": "/src/assets/library/characters/cedar-walk-2.png",
+    "width": 284,
+    "height": 467,
+    "anchorX": 0.669,
+    "anchorY": 0.9914
+  },
+  "characters/cedar-rest": {
+    "src": "/src/assets/library/characters/cedar-rest.png",
+    "width": 257,
+    "height": 491,
+    "anchorX": 0.5953,
+    "anchorY": 0.9919
+  },
+  "characters/cedar-lean": {
+    "src": "/src/assets/library/characters/cedar-lean.png",
+    "width": 315,
+    "height": 460,
+    "anchorX": 0.4317,
+    "anchorY": 0.9913
+  },
+  "characters/cedar-smell": {
+    "src": "/src/assets/library/characters/cedar-smell.png",
+    "width": 251,
+    "height": 493,
+    "anchorX": 0.5896,
+    "anchorY": 0.9919
+  },
+  "characters/cedar-sit": {
+    "src": "/src/assets/library/characters/cedar-sit.png",
+    "width": 377,
+    "height": 657,
+    "anchorX": 0.7347,
+    "anchorY": 0.9939
+  },
+  "characters/ivy-idle": {
+    "src": "/src/assets/library/characters/ivy-idle.png",
+    "width": 271,
+    "height": 453,
+    "anchorX": 0.5978,
+    "anchorY": 0.9912
+  },
+  "characters/ivy-walk": {
+    "src": "/src/assets/library/characters/ivy-walk.png",
+    "width": 289,
+    "height": 452,
+    "anchorX": 0.7474,
+    "anchorY": 0.9912
+  },
+  "characters/ivy-walk-2": {
+    "src": "/src/assets/library/characters/ivy-walk-2.png",
+    "width": 284,
+    "height": 452,
+    "anchorX": 0.5739,
+    "anchorY": 0.9912
+  },
+  "characters/ivy-rest": {
+    "src": "/src/assets/library/characters/ivy-rest.png",
+    "width": 262,
+    "height": 454,
+    "anchorX": 0.5916,
+    "anchorY": 0.9912
+  },
+  "characters/ivy-lean": {
+    "src": "/src/assets/library/characters/ivy-lean.png",
+    "width": 334,
+    "height": 485,
+    "anchorX": 0.4162,
+    "anchorY": 0.9918
+  },
+  "characters/ivy-smell": {
+    "src": "/src/assets/library/characters/ivy-smell.png",
+    "width": 285,
+    "height": 499,
+    "anchorX": 0.5614,
+    "anchorY": 0.992
+  },
+  "characters/ivy-sit": {
+    "src": "/src/assets/library/characters/ivy-sit.png",
+    "width": 429,
+    "height": 656,
+    "anchorX": 0.7855,
+    "anchorY": 0.9939
+  },
+  "characters/theo-idle": {
+    "src": "/src/assets/library/characters/theo-idle.png",
+    "width": 251,
+    "height": 464,
+    "anchorX": 0.5777,
+    "anchorY": 0.9914
+  },
+  "characters/theo-walk": {
+    "src": "/src/assets/library/characters/theo-walk.png",
+    "width": 267,
+    "height": 455,
+    "anchorX": 0.5955,
+    "anchorY": 0.9912
+  },
+  "characters/theo-walk-2": {
+    "src": "/src/assets/library/characters/theo-walk-2.png",
+    "width": 260,
+    "height": 455,
+    "anchorX": 0.6154,
+    "anchorY": 0.9912
+  },
+  "characters/theo-rest": {
+    "src": "/src/assets/library/characters/theo-rest.png",
+    "width": 254,
+    "height": 465,
+    "anchorX": 0.563,
+    "anchorY": 0.9914
+  },
+  "characters/theo-lean": {
+    "src": "/src/assets/library/characters/theo-lean.png",
+    "width": 348,
+    "height": 454,
+    "anchorX": 0.3477,
+    "anchorY": 0.9912
+  },
+  "characters/theo-smell": {
+    "src": "/src/assets/library/characters/theo-smell.png",
+    "width": 311,
+    "height": 412,
+    "anchorX": 0.4277,
+    "anchorY": 0.9903
+  },
+  "characters/theo-sit": {
+    "src": "/src/assets/library/characters/theo-sit.png",
+    "width": 398,
+    "height": 656,
+    "anchorX": 0.7487,
+    "anchorY": 0.9939
+  },
+  "decorations/gingham-bench": {
+    "src": "/src/assets/library/decorations/gingham-bench.png",
+    "width": 1160,
+    "height": 655,
+    "anchorX": 0.5,
+    "anchorY": 0.9939
   }
 }

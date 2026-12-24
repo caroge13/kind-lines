@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState } from 'react'
+import { UI_ASSETS } from '../../assets/uiAssets'
 import {
   chooseCopiesToDelete,
   chooseCopiesToPlace,
@@ -85,13 +86,20 @@ export function InventoryPanel({
             onClick={(event) => event.stopPropagation()}
             className="flex max-h-[min(38rem,calc(100vh-6.5rem))] w-full max-w-md flex-col"
           >
-            <SoftPanel variant="inventory" className="relative flex min-h-0 flex-1 flex-col p-4">
+            <SoftPanel variant="inventory" className="relative flex min-h-0 flex-1 flex-col px-2 py-1">
               <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-base font-extrabold">Inventory</h2>
-                  <p className="mt-1 text-sm font-semibold text-ink-soft">
-                    {seeds} seeds
-                  </p>
+                <div className="flex items-start gap-2">
+                  <img
+                    src={UI_ASSETS.daisyAccent}
+                    alt=""
+                    className="mt-0.5 h-8 w-auto"
+                  />
+                  <div>
+                    <h2 className="text-base font-extrabold">Inventory</h2>
+                    <p className="mt-1 text-sm font-semibold text-ink-soft">
+                      {seeds} seeds
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -162,7 +170,7 @@ export function InventoryPanel({
                                 }
                               })
                             }}
-                            className="kl-btn-soft px-3 py-1.5 text-xs"
+                            className="kl-btn-compact"
                           >
                             {busyItemId === item.id
                               ? 'Buying…'
@@ -247,8 +255,8 @@ export function InventoryPanel({
               ) : null}
 
               {confirmDelete && selected ? (
-                <div className="kl-overlay-strong absolute inset-0 z-10 flex items-end rounded-[28px] p-3 sm:items-center">
-                  <div className="w-full rounded-[22px] border border-blush/50 bg-panel p-4 shadow-lg">
+                <div className="kl-overlay-strong absolute inset-0 z-10 flex items-end p-2 sm:items-center">
+                  <SoftPanel variant="menu" className="w-full px-2 py-1">
                     <h3 className="text-base font-extrabold">
                       Let this little treasure go?
                     </h3>
@@ -282,7 +290,7 @@ export function InventoryPanel({
                         {busy ? 'Letting go…' : 'Let it go'}
                       </button>
                     </div>
-                  </div>
+                  </SoftPanel>
                 </div>
               ) : null}
             </SoftPanel>
@@ -321,9 +329,12 @@ function StackDetails({
   const sprite = getSprite(stack.assetKey)
   const safePlace = clampQuantity(placeCount, Math.max(stack.available.length, 1))
   const safeDelete = clampQuantity(deleteCount, stack.total)
+  const canPlace = stack.available.length > 0
+  const firstPlaced = stack.placed[0]
+  const showFindInManage = canPlace && stack.placed.length > 0
 
   return (
-    <div className="rounded-2xl border border-beige/80 bg-cream/80 p-3">
+    <div className="rounded-2xl bg-cream/75 p-3">
       <div className="flex items-center gap-3">
         <img src={sprite.src} alt="" className="h-14 w-14 object-contain" />
         <div>
@@ -335,62 +346,83 @@ function StackDetails({
         </div>
       </div>
 
-      {stack.available.length > 0 ? (
-        <div className="mt-3">
-          {stack.available.length > 1 ? (
-            <QuantityRow
-              label={`Place: ${safePlace} of ${stack.available.length} available`}
-              value={safePlace}
-              max={stack.available.length}
-              onChange={onPlaceCount}
-            />
-          ) : null}
+      <div className="mt-3">
+        {canPlace && stack.available.length > 1 ? (
+          <QuantityRow
+            label={`Place ${safePlace} of ${stack.available.length}`}
+            value={safePlace}
+            max={stack.available.length}
+            onChange={onPlaceCount}
+          />
+        ) : null}
+        {canPlace ? (
           <button
             type="button"
             disabled={busy}
             onClick={onPlace}
-            className="kl-btn-soft mt-2 w-full"
+            className="kl-btn-primary mt-2 w-full"
           >
-            Place
+            Place in meadow
           </button>
-        </div>
-      ) : null}
-
-      {stack.placed.length > 0 ? (
-        <div className="mt-3 space-y-2">
-          <p className="text-xs font-extrabold text-ink-soft">In the meadow</p>
-          {stack.placed.map((item, index) => (
-            <div
-              key={item.id}
-              className="flex items-center justify-between gap-2 rounded-2xl bg-beige/55 px-2.5 py-2"
-            >
-              <p className="text-xs font-bold text-ink">
-                {stack.name} {stack.placed.length > 1 ? index + 1 : ''}
-              </p>
-              <div className="flex gap-1">
-                <TinyButton onClick={() => onLocate(item.id)}>Find</TinyButton>
-                <TinyButton onClick={() => onMove(item.id)}>Move</TinyButton>
-                <TinyButton onClick={() => onPutAway(item.id)}>Put away</TinyButton>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : null}
+        ) : firstPlaced ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onLocate(firstPlaced.id)}
+            className="kl-btn-primary mt-2 w-full"
+          >
+            Find in meadow
+          </button>
+        ) : null}
+      </div>
 
       <div className="mt-3">
+        <span className="kl-stitch" />
+        <p className="mt-2 text-xs font-extrabold tracking-wide text-earth uppercase">
+          Manage
+        </p>
+        {stack.placed.length > 0 ? (
+          <div className="mt-2 space-y-2">
+            {stack.placed.map((item, index) => (
+              <div
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-2"
+              >
+                <p className="text-xs font-bold text-ink">
+                  {stack.name}
+                  {stack.placed.length > 1 ? ` ${index + 1}` : ''}
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {showFindInManage ? (
+                    <TinyButton onClick={() => onLocate(item.id)}>Find</TinyButton>
+                  ) : null}
+                  <TinyButton onClick={() => onMove(item.id)}>Move</TinyButton>
+                  <TinyButton onClick={() => onPutAway(item.id)}>Put away</TinyButton>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-1 text-xs font-semibold text-ink-soft">
+            Nothing is in the meadow yet.
+          </p>
+        )}
+
         {stack.total > 1 ? (
-          <QuantityRow
-            label={`Let go: ${safeDelete} of ${stack.total}`}
-            value={safeDelete}
-            max={stack.total}
-            onChange={onDeleteCount}
-          />
+          <div className="mt-2">
+            <QuantityRow
+              label={`Delete ${safeDelete} of ${stack.total}`}
+              value={safeDelete}
+              max={stack.total}
+              onChange={onDeleteCount}
+            />
+          </div>
         ) : null}
         <button
           type="button"
           disabled={busy}
           onClick={onAskDelete}
-          className="kl-btn-danger mt-2 w-full"
+          className="kl-btn-compact mt-2"
         >
           Delete
         </button>
@@ -446,7 +478,7 @@ function TinyButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="kl-btn-soft px-2 py-1 text-[11px]"
+      className="kl-btn-compact"
     >
       {children}
     </button>

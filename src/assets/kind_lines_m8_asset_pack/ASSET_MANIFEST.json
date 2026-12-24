@@ -1,0 +1,309 @@
+{
+  "version": "m8-integration-draft-1",
+  "characters": {
+    "cedar": {
+      "idle": {
+        "path": "characters/cedar/cedar_idle.png",
+        "size": [
+          263,
+          479
+        ]
+      },
+      "walk_1": {
+        "path": "characters/cedar/cedar_walk_1.png",
+        "size": [
+          294,
+          473
+        ]
+      },
+      "walk_2": {
+        "path": "characters/cedar/cedar_walk_2.png",
+        "size": [
+          295,
+          477
+        ]
+      },
+      "rest": {
+        "path": "characters/cedar/cedar_rest.png",
+        "size": [
+          267,
+          502
+        ]
+      },
+      "flower_lean": {
+        "path": "characters/cedar/cedar_flower_lean.png",
+        "size": [
+          320,
+          470
+        ]
+      },
+      "flower_smell": {
+        "path": "characters/cedar/cedar_flower_smell.png",
+        "size": [
+          261,
+          503
+        ]
+      },
+      "bench_sit_composite_REFERENCE": {
+        "path": "characters/cedar/cedar_bench_sit_composite_REFERENCE.png",
+        "size": [
+          401,
+          495
+        ]
+      },
+      "bench_sit": {
+        "path": "characters/cedar/cedar_bench_sit.png",
+        "size": [
+          393,
+          673
+        ]
+      }
+    },
+    "ivy": {
+      "idle": {
+        "path": "characters/ivy/ivy_idle.png",
+        "size": [
+          281,
+          463
+        ]
+      },
+      "walk_1": {
+        "path": "characters/ivy/ivy_walk_1.png",
+        "size": [
+          299,
+          462
+        ]
+      },
+      "walk_2": {
+        "path": "characters/ivy/ivy_walk_2.png",
+        "size": [
+          294,
+          462
+        ]
+      },
+      "rest": {
+        "path": "characters/ivy/ivy_rest.png",
+        "size": [
+          272,
+          464
+        ]
+      },
+      "flower_lean": {
+        "path": "characters/ivy/ivy_flower_lean.png",
+        "size": [
+          344,
+          495
+        ]
+      },
+      "flower_smell": {
+        "path": "characters/ivy/ivy_flower_smell.png",
+        "size": [
+          295,
+          509
+        ]
+      },
+      "bench_sit_composite_REFERENCE": {
+        "path": "characters/ivy/ivy_bench_sit_composite_REFERENCE.png",
+        "size": [
+          457,
+          503
+        ]
+      },
+      "bench_sit": {
+        "path": "characters/ivy/ivy_bench_sit.png",
+        "size": [
+          446,
+          673
+        ]
+      }
+    },
+    "theo": {
+      "idle": {
+        "path": "characters/theo/theo_idle.png",
+        "size": [
+          261,
+          475
+        ]
+      },
+      "walk_1": {
+        "path": "characters/theo/theo_walk_1.png",
+        "size": [
+          277,
+          465
+        ]
+      },
+      "walk_2": {
+        "path": "characters/theo/theo_walk_2.png",
+        "size": [
+          270,
+          465
+        ]
+      },
+      "rest": {
+        "path": "characters/theo/theo_rest.png",
+        "size": [
+          264,
+          475
+        ]
+      },
+      "flower_lean": {
+        "path": "characters/theo/theo_flower_lean.png",
+        "size": [
+          358,
+          464
+        ]
+      },
+      "flower_smell": {
+        "path": "characters/theo/theo_flower_smell.png",
+        "size": [
+          321,
+          422
+        ]
+      },
+      "bench_sit_composite_REFERENCE": {
+        "path": "characters/theo/theo_bench_sit_composite_REFERENCE.png",
+        "size": [
+          443,
+          472
+        ]
+      },
+      "bench_sit": {
+        "path": "characters/theo/theo_bench_sit.png",
+        "size": [
+          415,
+          672
+        ]
+      }
+    }
+  },
+  "ui": {
+    "primary_sage_button": {
+      "path": "ui/primary_sage_button.png",
+      "size": [
+        452,
+        136
+      ]
+    },
+    "cream_button": {
+      "path": "ui/cream_button.png",
+      "size": [
+        434,
+        109
+      ]
+    },
+    "blush_button": {
+      "path": "ui/blush_button.png",
+      "size": [
+        436,
+        112
+      ]
+    },
+    "small_cream_button": {
+      "path": "ui/small_cream_button.png",
+      "size": [
+        287,
+        88
+      ]
+    },
+    "soft_sage_button": {
+      "path": "ui/soft_sage_button.png",
+      "size": [
+        437,
+        110
+      ]
+    },
+    "large_parchment_panel": {
+      "path": "ui/large_parchment_panel.png",
+      "size": [
+        896,
+        627
+      ]
+    },
+    "speech_bubble_card": {
+      "path": "ui/speech_bubble_card.png",
+      "size": [
+        554,
+        262
+      ]
+    },
+    "small_parchment_card": {
+      "path": "ui/small_parchment_card.png",
+      "size": [
+        384,
+        216
+      ]
+    },
+    "help_round_icon": {
+      "path": "ui/help_round_icon.png",
+      "size": [
+        193,
+        174
+      ]
+    },
+    "leaf_accent": {
+      "path": "ui/leaf_accent.png",
+      "size": [
+        169,
+        118
+      ]
+    },
+    "pink_flower_accent": {
+      "path": "ui/pink_flower_accent.png",
+      "size": [
+        107,
+        103
+      ]
+    },
+    "daisy_accent": {
+      "path": "ui/daisy_accent.png",
+      "size": [
+        153,
+        103
+      ]
+    },
+    "petal_accent": {
+      "path": "ui/petal_accent.png",
+      "size": [
+        115,
+        81
+      ]
+    },
+    "corner_stitch_accent": {
+      "path": "ui/corner_stitch_accent.png",
+      "size": [
+        141,
+        118
+      ]
+    },
+    "stitched_divider": {
+      "path": "ui/stitched_divider.png",
+      "size": [
+        252,
+        69
+      ]
+    },
+    "floral_scroll_accent": {
+      "path": "ui/floral_scroll_accent.png",
+      "size": [
+        244,
+        83
+      ]
+    }
+  },
+  "bench": {
+    "path": "world/two_person_gingham_bench.png",
+    "size": [
+      1178,
+      673
+    ]
+  },
+  "notes": [
+    "Character sprites use variable crop bounds. Normalize apparent height and feet anchors at runtime.",
+    "Character bench_sit_composite_REFERENCE images include a bench and are NOT suitable as overlays on the shared bench.",
+    "Use characters/{name}/{name}_bench_sit.png for the 2-position bench. These were background-separated from an opaque seated-only illustration; inspect edges and scale carefully.",
+    "Use existing standalone seated avatars for Maple/Rio/Luna on shared bench. New characters need seated cutouts without embedded benches before enabling shared-bench interaction.",
+    "All PNGs cropped from the generated source sheets; keep originals in source_sheets.",
+    "UI elements should be used with overlays or 9-slice techniques; avoid stretching ornate artwork in a way that distorts borders or corners.",
+    "For two occupancy anchors, seat 1 and seat 2 should be separately reserved, remain stable, and work independent of who sits first."
+  ]
+}

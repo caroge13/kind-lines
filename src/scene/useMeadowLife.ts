@@ -1,27 +1,60 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AvatarPose, Friend } from '../data/types'
+import {
+  chooseNearbyWaypoint,
+  sceneryObstacles,
+  type RoamObstacle,
+} from '../data/meadowRoam'
 import {
   approachPoint,
+  chooseSeat,
+  occupancyKey,
   sitPoint,
   type InteractionTarget,
+  type SeatId,
 } from '../data/meadowInteractions'
+import type { AvatarPose, Friend } from '../data/types'
+import {
+  easeInOutCubic,
+  facingFromTravel,
+  lerp,
+  needsTurn,
+  travelDurationMs,
+  TURN_MS,
+  walkFrameAtElapsed,
+  type Facing,
+} from './locomotion'
 
-const APPROACH_MS = 820
 const LEAN_MS = 620
 const SMELL_MS = 1180
-const SIT_MS = 4200
-const RETURN_MS = 820
-const AMBIENT_MIN_MS = 17000
-const AMBIENT_SPAN_MS = 9000
+const SIT_MS = 8400
+const REDUCED_SIT_MS = 1800
+const REDUCED_SMELL_MS = 900
+const STROLL_SPEED = 30
+const STROLL_MIN_MS = 2800
+const STROLL_MAX_MS = 7200
+const IDLE_MIN_MS = 9000
+const IDLE_SPAN_MS = 8000
+const PAUSE_MIN_MS = 4200
+const PAUSE_SPAN_MS = 4600
+const INTERACT_CHANCE = 0.32
+
+export type LifeMode =
+  | 'idle'
+  | 'strolling'
+  | 'pausing'
+  | 'approaching'
+  | 'interacting'
+  | 'sitting'
 
 export type LifePresence = {
   x: number
   y: number
   pose: AvatarPose
-  facing: 1 | -1
+  facing: Facing
   bob: number
   walkFrame: number
   sortY?: number
+  mode?: LifeMode
 }
 
 type ActorHome = {
@@ -37,6 +70,7 @@ type LifeOptions = {
   playerHome: { x: number; y: number }
   friends: Friend[]
   targets: InteractionTarget[]
+  obstacles?: RoamObstacle[]
 }
 
 export function useMeadowLife({
@@ -45,6 +79,7 @@ export function useMeadowLife({
   playerHome,
   friends,
   targets,
+  obstacles = [],
 }: LifeOptions) {
   const [presence, setPresence] = useState<Record<string, LifePresence>>({})
   const presenceRef = useRef(presence)
@@ -53,17 +88,20 @@ export function useMeadowLife({
   const playerHomeRef = useRef(playerHome)
   const friendsRef = useRef(friends)
   const targetsRef = useRef(targets)
+  const obstaclesRef = useRef(obstacles)
   const busyActors = useRef(new Set<string>())
-  const busyTargets = useRef(new Set<string>())
+  const busySeats = useRef(new Set<string>())
+  const actorEpoch = useRef<Record<string, number>>({})
+  const actorFacing = useRef<Record<string, Facing>>({})
   const timersRef = useRef<number[]>([])
+  const actorTimers = useRef<Record<string, number>>({})
   const waitersRef = useRef<Array<() => void>>([])
-  const epochRef = useRef(0)
+  const freezeEpoch = useRef(0)
+  const interactionWaiters = useRef<Record<string, Promise<void>>>({})
 
-  const clearPlayback = useCallback(() => {
-    timersRef.current.forEach((timer) => window.clearTimeout(timer))
-    timersRef.current = []
-    waitersRef.current.forEach((resolve) => resolve())
-    waitersRef.current = []
+  const writePresence = useCallback((actorId: string, next: LifePresence) => {
+    presenceRef.current = { ...presenceRef.current, [actorId]: next }
+    setPresence(presenceRef.current)
   }, [])
 
   const actorHome = useCallback((actorId: string): ActorHome | null => {
@@ -90,27 +128,181 @@ export function useMeadowLife({
     [actorHome],
   )
 
-  const writePresence = useCallback((actorId: string, next: LifePresence) => {
-    setPresence((current) => ({ ...current, [actorId]: next }))
+  const currentFacing = useCallback((actorId: string): Facing => {
+    return (
+      presenceRef.current[actorId]?.facing ??
+      actorFacing.current[actorId] ??
+      1
+    )
   }, [])
 
-  const clearActor = useCallback((actorId: string) => {
-    busyActors.current.delete(actorId)
-    setPresence((current) => {
-      if (!(actorId in current)) return current
-      const next = { ...current }
-      delete next[actorId]
-      return next
+  const rememberFacing = useCallback((actorId: string, facing: Facing) => {
+    actorFacing.current[actorId] = facing
+  }, [])
+
+  const occupiedPoints = useCallback(
+    (exceptId?: string) => {
+      const ids = [
+        playerIdRef.current,
+        ...friendsRef.current.map((friend) => friend.id),
+      ]
+      return ids.flatMap((id) => {
+        if (!id || id === exceptId) return []
+        const point = currentPoint(id)
+        return point ? [point] : []
+      })
+    },
+    [currentPoint],
+  )
+
+  const roamObstacles = useCallback((): RoamObstacle[] => {
+    return [...sceneryObstacles(), ...obstaclesRef.current]
+  }, [])
+
+  const settleActor = useCallback(
+    (actorId: string, mode: LifeMode = 'pausing') => {
+      const point = currentPoint(actorId)
+      if (!point) return
+      const facing = currentFacing(actorId)
+      writePresence(actorId, {
+        x: point.x,
+        y: point.y,
+        pose: 'idle',
+        facing,
+        bob: 0,
+        walkFrame: 0,
+        mode,
+      })
+    },
+    [currentFacing, currentPoint, writePresence],
+  )
+
+  const bumpActor = useCallback((actorId: string) => {
+    actorEpoch.current[actorId] = (actorEpoch.current[actorId] ?? 0) + 1
+    const timer = actorTimers.current[actorId]
+    if (timer) {
+      window.clearTimeout(timer)
+      delete actorTimers.current[actorId]
+    }
+  }, [])
+
+  const clearPlayback = useCallback(() => {
+    timersRef.current.forEach((timer) => window.clearTimeout(timer))
+    timersRef.current = []
+    Object.values(actorTimers.current).forEach((timer) =>
+      window.clearTimeout(timer),
+    )
+    actorTimers.current = {}
+    waitersRef.current.forEach((resolve) => resolve())
+    waitersRef.current = []
+  }, [])
+
+  const wait = useCallback((ms: number) => {
+    return new Promise<void>((resolve) => {
+      waitersRef.current.push(resolve)
+      const timer = window.setTimeout(() => {
+        waitersRef.current = waitersRef.current.filter(
+          (waiter) => waiter !== resolve,
+        )
+        resolve()
+      }, ms)
+      timersRef.current.push(timer)
     })
   }, [])
 
-  const cancelAll = useCallback(() => {
-    epochRef.current += 1
+  const travel = useCallback(
+    async (
+      actorId: string,
+      from: { x: number; y: number },
+      to: { x: number; y: number },
+      duration: number,
+      mode: LifeMode,
+      epoch: number,
+    ) => {
+      const facing = facingFromTravel(currentFacing(actorId), from.x, to.x)
+      if (needsTurn(currentFacing(actorId), facing)) {
+        rememberFacing(actorId, facing)
+        writePresence(actorId, {
+          x: from.x,
+          y: from.y,
+          pose: 'idle',
+          facing,
+          bob: 0,
+          walkFrame: 0,
+          mode: 'pausing',
+        })
+        await wait(TURN_MS)
+        if (
+          epoch !== (actorEpoch.current[actorId] ?? 0) ||
+          pausedRef.current
+        ) {
+          settleActor(actorId, 'pausing')
+          return
+        }
+      } else {
+        rememberFacing(actorId, facing)
+      }
+
+      await new Promise<void>((resolve) => {
+        const started = performance.now()
+        const tick = (now: number) => {
+          if (epoch !== (actorEpoch.current[actorId] ?? 0)) {
+            resolve()
+            return
+          }
+          if (pausedRef.current) {
+            settleActor(actorId, 'pausing')
+            resolve()
+            return
+          }
+          const t = Math.min(1, (now - started) / duration)
+          const eased = easeInOutCubic(t)
+          const walking = t < 0.94
+          writePresence(actorId, {
+            x: lerp(from.x, to.x, eased),
+            y: lerp(from.y, to.y, eased),
+            pose: walking ? 'walk' : 'idle',
+            facing,
+            bob: walking ? Math.abs(Math.sin(t * Math.PI * 8)) * 1.1 : 0,
+            walkFrame: walking ? walkFrameAtElapsed(now - started) : 0,
+            mode,
+          })
+          if (t < 1) {
+            requestAnimationFrame(tick)
+            return
+          }
+          resolve()
+        }
+        requestAnimationFrame(tick)
+      })
+    },
+    [currentFacing, rememberFacing, settleActor, wait, writePresence],
+  )
+
+  const freezeInPlace = useCallback(() => {
+    freezeEpoch.current += 1
+    Object.keys(actorEpoch.current).forEach((actorId) => {
+      actorEpoch.current[actorId] = (actorEpoch.current[actorId] ?? 0) + 1
+    })
     clearPlayback()
     busyActors.current.clear()
-    busyTargets.current.clear()
-    setPresence({})
-  }, [clearPlayback])
+    busySeats.current.clear()
+    Object.keys(presenceRef.current).forEach((actorId) => {
+      settleActor(actorId, 'pausing')
+    })
+  }, [clearPlayback, settleActor])
+
+  const releaseActor = useCallback(
+    (actorId: string) => {
+      bumpActor(actorId)
+      busyActors.current.delete(actorId)
+      const next = { ...presenceRef.current }
+      delete next[actorId]
+      presenceRef.current = next
+      setPresence(next)
+    },
+    [bumpActor],
+  )
 
   const getPlayerPoint = useCallback(() => {
     return currentPoint(playerIdRef.current)
@@ -126,20 +318,19 @@ export function useMeadowLife({
     playerHomeRef.current = playerHome
     friendsRef.current = friends
     targetsRef.current = targets
-  }, [friends, paused, playerHome, playerId, targets])
+    obstaclesRef.current = obstacles
+  }, [friends, obstacles, paused, playerHome, playerId, targets])
 
-  useEffect(() => () => cancelAll(), [cancelAll])
+  useEffect(() => () => freezeInPlace(), [freezeInPlace])
 
   useEffect(() => {
-    if (paused) cancelAll()
-  }, [cancelAll, paused])
+    if (paused) freezeInPlace()
+  }, [freezeInPlace, paused])
 
   const startInteraction = useCallback(
     (actorId: string, targetId: string) => {
       if (pausedRef.current) return false
-      if (busyActors.current.has(actorId) || busyTargets.current.has(targetId)) {
-        return false
-      }
+      if (busyActors.current.has(actorId)) return false
 
       const target = targetsRef.current.find((item) => item.id === targetId)
       const home = actorHome(actorId)
@@ -147,76 +338,60 @@ export function useMeadowLife({
       if (!target || !home || !start) return false
       if (actorId !== playerIdRef.current && home.pose === 'rest') return false
 
-      const epoch = epochRef.current
+      let seat: SeatId = 'main'
+      if (target.kind === 'sit') {
+        const claimed = chooseSeat(start, target, busySeats.current)
+        if (!claimed) return false
+        seat = claimed
+      } else if (busySeats.current.has(occupancyKey(target.id))) {
+        return false
+      }
+
+      bumpActor(actorId)
+      const epoch = actorEpoch.current[actorId] ?? 0
+      const occupancy = occupancyKey(target.id, seat)
       busyActors.current.add(actorId)
-      busyTargets.current.add(targetId)
+      busySeats.current.add(occupancy)
 
       const reducedMotion = window.matchMedia(
         '(prefers-reduced-motion: reduce)',
       ).matches
-      const approach = approachPoint(start, target)
-      const seated = target.kind === 'sit' ? sitPoint(target) : null
+      const approach = approachPoint(start, target, seat)
+      const seated = target.kind === 'sit' ? sitPoint(target, seat) : null
 
       const finish = () => {
-        if (epoch !== epochRef.current) return
-        busyTargets.current.delete(targetId)
-        clearActor(actorId)
+        if (epoch !== (actorEpoch.current[actorId] ?? 0)) return
+        busySeats.current.delete(occupancy)
+        busyActors.current.delete(actorId)
+        if (target.kind === 'sit') {
+          rememberFacing(actorId, approach.facing)
+          writePresence(actorId, {
+            x: approach.x,
+            y: approach.y,
+            pose: 'idle',
+            facing: approach.facing,
+            bob: 0,
+            walkFrame: 0,
+            mode: 'pausing',
+          })
+          return
+        }
+        settleActor(actorId, 'pausing')
       }
-
-      const wait = (ms: number) =>
-        new Promise<void>((resolve) => {
-          waitersRef.current.push(resolve)
-          const timer = window.setTimeout(() => {
-            waitersRef.current = waitersRef.current.filter(
-              (waiter) => waiter !== resolve,
-            )
-            resolve()
-          }, ms)
-          timersRef.current.push(timer)
-        })
-
-      const travel = (
-        from: { x: number; y: number },
-        to: { x: number; y: number },
-        facing: 1 | -1,
-        duration: number,
-      ) =>
-        new Promise<void>((resolve) => {
-          const started = performance.now()
-          const tick = (now: number) => {
-            if (epoch !== epochRef.current) {
-              resolve()
-              return
-            }
-            const t = Math.min(1, (now - started) / duration)
-            const eased = easeInOutCubic(t)
-            writePresence(actorId, {
-              x: lerp(from.x, to.x, eased),
-              y: lerp(from.y, to.y, eased),
-              pose: t < 0.92 ? 'walk' : 'idle',
-              facing,
-              bob: t < 0.92 ? Math.abs(Math.sin(t * Math.PI * 10)) * 1.5 : 0,
-              walkFrame: Math.floor(t * 14) % 2,
-            })
-            if (t < 1) {
-              requestAnimationFrame(tick)
-              return
-            }
-            resolve()
-          }
-          requestAnimationFrame(tick)
-        })
 
       const run = async () => {
         if (reducedMotion) {
           if (target.kind === 'sit' && seated) {
+            rememberFacing(actorId, seated.facing)
             writePresence(actorId, {
               ...seated,
               pose: 'sit',
               bob: 0,
               walkFrame: 0,
+              mode: 'sitting',
             })
           } else {
+            rememberFacing(actorId, approach.facing)
             writePresence(actorId, {
               x: approach.x,
               y: approach.y,
@@ -224,17 +399,26 @@ export function useMeadowLife({
               facing: approach.facing,
               bob: 0,
               walkFrame: 0,
+              mode: 'interacting',
             })
           }
-          await wait(900)
+          await wait(target.kind === 'sit' ? REDUCED_SIT_MS : REDUCED_SMELL_MS)
           finish()
           return
         }
 
-        await travel(start, approach, approach.facing, APPROACH_MS)
-        if (epoch !== epochRef.current) return
+        await travel(
+          actorId,
+          start,
+          approach,
+          travelDurationMs(start, approach, 32, 1800, 7200),
+          'approaching',
+          epoch,
+        )
+        if (epoch !== (actorEpoch.current[actorId] ?? 0)) return
 
         if (target.kind === 'smell') {
+          rememberFacing(actorId, approach.facing)
           writePresence(actorId, {
             x: approach.x,
             y: approach.y,
@@ -242,9 +426,10 @@ export function useMeadowLife({
             facing: approach.facing,
             bob: 0,
             walkFrame: 0,
+            mode: 'interacting',
           })
           await wait(LEAN_MS)
-          if (epoch !== epochRef.current) return
+          if (epoch !== (actorEpoch.current[actorId] ?? 0)) return
           writePresence(actorId, {
             x: approach.x,
             y: approach.y,
@@ -252,110 +437,180 @@ export function useMeadowLife({
             facing: approach.facing,
             bob: 0,
             walkFrame: 0,
+            mode: 'interacting',
           })
           await wait(SMELL_MS)
         } else if (seated) {
+          rememberFacing(actorId, seated.facing)
           writePresence(actorId, {
             ...seated,
             pose: 'sit',
             bob: 0,
             walkFrame: 0,
+            mode: 'sitting',
           })
           await wait(SIT_MS)
         }
 
-        if (epoch !== epochRef.current) return
-        const latestHome = actorHome(actorId) ?? home
-        await travel(
-          currentPoint(actorId) ?? approach,
-          latestHome,
-          latestHome.x >= (currentPoint(actorId)?.x ?? approach.x) ? 1 : -1,
-          RETURN_MS,
-        )
         finish()
       }
 
-      void run()
+      const pending = run()
+      interactionWaiters.current[actorId] = pending
+      void pending.finally(() => {
+        if (interactionWaiters.current[actorId] === pending) {
+          delete interactionWaiters.current[actorId]
+        }
+      })
       return true
     },
-    [actorHome, clearActor, currentPoint, writePresence],
+    [
+      actorHome,
+      bumpActor,
+      currentPoint,
+      rememberFacing,
+      settleActor,
+      travel,
+      wait,
+      writePresence,
+    ],
   )
+
+  const strollActor = useCallback(
+    async (actorId: string, epoch: number) => {
+      const start = currentPoint(actorId)
+      if (!start) return false
+      const destination = chooseNearbyWaypoint(
+        start,
+        roamObstacles(),
+        occupiedPoints(actorId),
+      )
+      if (!destination) return false
+
+      busyActors.current.add(actorId)
+      const duration = travelDurationMs(
+        start,
+        destination,
+        STROLL_SPEED,
+        STROLL_MIN_MS,
+        STROLL_MAX_MS,
+      )
+      await travel(actorId, start, destination, duration, 'strolling', epoch)
+      busyActors.current.delete(actorId)
+      if (epoch !== (actorEpoch.current[actorId] ?? 0)) return false
+      settleActor(actorId, 'pausing')
+      return true
+    },
+    [
+      currentPoint,
+      occupiedPoints,
+      roamObstacles,
+      settleActor,
+      travel,
+    ],
+  )
+
+  const runActorTurn = useCallback(
+    async (actorId: string) => {
+      if (pausedRef.current) return
+      if (document.visibilityState !== 'visible') return
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      if (busyActors.current.has(actorId)) return
+
+      const home = actorHome(actorId)
+      if (!home) return
+      if (actorId !== playerIdRef.current && home.pose === 'rest') return
+
+      const epoch = actorEpoch.current[actorId] ?? 0
+      const actorPoint = currentPoint(actorId)
+      const nearbyTargets = targetsRef.current.filter((target) => {
+        if (target.kind === 'sit') {
+          return actorPoint
+            ? chooseSeat(actorPoint, target, busySeats.current) !== null
+            : false
+        }
+        return !busySeats.current.has(occupancyKey(target.id))
+      })
+      const closest = actorPoint
+        ? [...nearbyTargets].sort(
+            (a, b) =>
+              Math.hypot(actorPoint.x - a.x, actorPoint.y - a.y) -
+              Math.hypot(actorPoint.x - b.x, actorPoint.y - b.y),
+          )[0]
+        : nearbyTargets[0]
+
+      const shouldInteract =
+        Boolean(closest) && Math.random() < INTERACT_CHANCE
+      if (shouldInteract && closest) {
+        const started = startInteraction(actorId, closest.id)
+        if (started) {
+          await interactionWaiters.current[actorId]
+          return
+        }
+      }
+
+      await strollActor(actorId, epoch)
+    },
+    [actorHome, currentPoint, startInteraction, strollActor],
+  )
+
+  const scheduleActorRef = useRef<(actorId: string, delay: number) => void>(
+    () => {},
+  )
+  const scheduleActor = useCallback(
+    (actorId: string, delay: number) => {
+      const existing = actorTimers.current[actorId]
+      if (existing) window.clearTimeout(existing)
+      actorTimers.current[actorId] = window.setTimeout(() => {
+        delete actorTimers.current[actorId]
+        if (pausedRef.current) return
+        void runActorTurn(actorId).finally(() => {
+          if (pausedRef.current) return
+          const rest =
+            PAUSE_MIN_MS +
+            Math.random() * PAUSE_SPAN_MS +
+            Math.random() * IDLE_SPAN_MS
+          scheduleActorRef.current(actorId, rest)
+        })
+      }, delay)
+    },
+    [runActorTurn],
+  )
+  useEffect(() => {
+    scheduleActorRef.current = scheduleActor
+  }, [scheduleActor])
 
   useEffect(() => {
     if (paused) return
 
-    let cancelled = false
-    let timer = 0
+    const actorIds = [
+      playerId,
+      ...friends
+        .filter((friend) => friend.id !== playerId && friend.pose !== 'rest')
+        .map((friend) => friend.id),
+    ].filter(Boolean)
 
-    const schedule = () => {
-      const delay = AMBIENT_MIN_MS + Math.random() * AMBIENT_SPAN_MS
-      timer = window.setTimeout(() => {
-        if (cancelled || pausedRef.current) return
-        if (document.visibilityState !== 'visible') {
-          schedule()
-          return
-        }
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          schedule()
-          return
-        }
+    actorIds.forEach((actorId, index) => {
+      const delay =
+        IDLE_MIN_MS +
+        Math.random() * IDLE_SPAN_MS +
+        index * 1400 +
+        Math.random() * 1800
+      scheduleActor(actorId, delay)
+    })
 
-        const availableTargets = targetsRef.current.filter(
-          (target) => !busyTargets.current.has(target.id),
-        )
-        const actors = [
-          playerIdRef.current,
-          ...friendsRef.current
-            .filter(
-              (friend) =>
-                friend.id !== playerIdRef.current && friend.pose !== 'rest',
-            )
-            .map((friend) => friend.id),
-        ].filter((id) => id && !busyActors.current.has(id))
-
-        if (availableTargets.length > 0 && actors.length > 0) {
-          const actorId = actors[Math.floor(Math.random() * actors.length)]
-          const actorPoint = currentPoint(actorId)
-          const nearby = actorPoint
-            ? [...availableTargets].sort(
-                (a, b) =>
-                  distance(actorPoint, a) - distance(actorPoint, b),
-              )
-            : availableTargets
-          const target = nearby[0]
-          if (actorId && target) startInteraction(actorId, target.id)
-        }
-
-        schedule()
-      }, delay)
-    }
-
-    schedule()
     return () => {
-      cancelled = true
-      window.clearTimeout(timer)
+      Object.values(actorTimers.current).forEach((timer) =>
+        window.clearTimeout(timer),
+      )
+      actorTimers.current = {}
     }
-  }, [currentPoint, paused, startInteraction])
+  }, [friends, paused, playerId, scheduleActor])
 
   return {
     presence,
     startInteraction,
-    cancelAll,
+    releaseActor,
     getPlayerPoint,
   }
-}
-
-function lerp(from: number, to: number, t: number) {
-  return from + (to - from) * t
-}
-
-function easeInOutCubic(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
-}
-
-function distance(
-  from: { x: number; y: number },
-  to: { x: number; y: number },
-) {
-  return Math.hypot(from.x - to.x, from.y - to.y)
 }

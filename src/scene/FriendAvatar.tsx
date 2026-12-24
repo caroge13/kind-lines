@@ -43,7 +43,7 @@ export function FriendAvatar({
       type="button"
       onClick={interactive ? onSelect : undefined}
       disabled={!interactive}
-      className={`group absolute border-0 bg-transparent p-0 disabled:cursor-default ${
+      className={`kl-avatar group absolute border-0 bg-transparent p-0 disabled:cursor-default ${
         interactive ? 'cursor-pointer' : ''
       }`}
       style={{

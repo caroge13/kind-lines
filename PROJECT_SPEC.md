@@ -30,14 +30,14 @@ These were approved and should not be reopened unless the user asks.
 
 | Topic | Decision |
 |---|---|
-| Stack | Vite + React + TypeScript + Tailwind. Motion for UI animation. React Router for invite links. Supabase Free plan for auth and Postgres. Vitest for path-progression tests. No custom server for MVP. |
+| Stack | Vite + React + TypeScript + Tailwind. Motion for UI animation. React Router for invite links. Supabase Free plan for auth and Postgres. Vitest for path, shop, and sprite-catalog tests. No custom server for MVP. |
 | Art direction | Closest to the high-fidelity mock: pastel illustrated meadow, warm cream UI, sage and moss accents, moss CTA. |
 | Art source | Generated assets now live in the repo. Original sheets stay untouched. |
 | Persistence | Supabase is the source of truth for profiles, worlds, memberships, logs, wallets, catalogue, slots, and owned decorations. Milestone 2 `localStorage` key `kind-lines.local-world.v1` is preserved and unused. |
 | Deployment | Vercel hosts the SPA. `vercel.json` rewrites all routes to `index.html` so client-side paths such as `/join/:token` work. |
 | Identity | Supabase anonymous auth. Guest nickname and avatar. Account upgrading is deferred. |
 | Worlds | One active meadow per user for MVP. |
-| Avatars | Preset character sprites. Multiple members may share an avatar. Reuse appearances when there are more friends than unique sprites. Onboarding currently offers Maple, Rio, and Luna only. Cedar, Ivy, and Theo stay idle-only and out of onboarding. |
+| Avatars | Preset character sprites. Multiple members may share an avatar. Reuse appearances when there are more friends than unique sprites. Onboarding offers Maple, Rio, Luna, Cedar, Ivy, and Theo. Existing profiles keep their saved avatar. |
 | Presence | 7-day window from last seen or latest log. Gentle presence, no streaks or guilt. No “online now” indicators. |
 | World size | 1672 × 941, matching `meadow.png`. |
 | Camera | Cover the viewport, then pan if the scaled world is larger. No automatic follow during the walk. |
@@ -58,12 +58,15 @@ These were approved and should not be reopened unless the user asks.
 | Sync model | Reload-based sharing. No Supabase Realtime unless later requested. |
 | Decorations | The six Milestone 1.5 fixtures remain unowned scenery, spread across the meadow. The same items are also sold in the shop so members can place extra copies. |
 | Shop | Tiny garden shop, labeled Inventory in the header. Catalogue prices live in Supabase and are mirrored in `src/data/decorations.ts`. Purchases use the server price. |
-| Shop prices | Mushroom 12, lavender 14, pink flowers 14, white flowers 14, mossy rock 16, sunflower 16, hydrangea 18, watering can 18, garden signpost 22, potted plant 24, flowering shrub 26, garden shrub 28, birdbath 34, lantern 36, fence 48, bench 60. |
+| Shop prices | Mushroom 12, lavender 14, pink flowers 14, white flowers 14, mossy rock 16, sunflower 16, hydrangea 18, watering can 18, garden signpost 22, potted plant 24, flowering shrub 26, garden shrub 28, birdbath 34, lantern 36, fence 48, wooden bench 60. |
 | Decoration ownership | Each purchase is a distinct owned instance. Copies of the same item are allowed. Owners can move, put away, or permanently delete their items. Friends can view, not edit. Deletion does not refund seeds. |
 | Placement | 22 predefined lawn slots in world coordinates. Small items fit any slot; medium items need medium or large slots; large items need large slots. One decoration per slot. |
 | Shop sync | Purchases and placements persist in Supabase. Other members see placed items after refresh or revisit. No Realtime. |
 | Path preview | Development-only. Available at `/?pathPreview=1` during `npm run dev`. Hidden in production builds. Does not write Supabase data. |
-| Meadow life | Milestone 7 adds lean, smell, and sit poses, flower-smelling, bench-sitting, falling petals, drifting butterflies, and slight plant sway. Sparkles and larger activity effects stay later. |
+| Meadow life | Characters can stroll, smell flowers, and sit. The permanent left bench seats two people. Purchased benches stay one-seat. Falling petals, drifting butterflies, and slight plant sway remain. |
+| Locomotion | Position, facing, and walk frame are separate. Walk frames share one facing. Facing uses hysteresis so small curve noise does not flip a sprite mid-stride. Characters turn in place before walking when the direction changes. |
+| Illustrated UI | Milestone 8 UI art is used through real HTML/CSS controls and nine-slice `border-image`. Original pack files stay untouched. Cleaned copies live in `src/assets/library/ui/`. |
+| Inventory actions | My Items keeps the stacked grid. A selected item has one contextual primary action, Place in meadow or Find in meadow, plus compact Manage controls. |
 | Help and settings | How to Play is a short field guide opened from the header book icon. Settings is nested inside that panel. The old dedicated Settings header button is gone. |
 
 ## MVP loop
@@ -81,21 +84,24 @@ Steps 1–8 work for a guest in a shared Supabase meadow. The path also softens 
 
 ## Current product state
 
-A new guest chooses a nickname and avatar, creates or joins a meadow, and enters the shared world. Milestones 1–7 are implemented. The user confirmed that Milestone 7 works. The next conversation is reserved for final polishes.
+A new guest chooses a nickname and avatar, creates or joins a meadow, and enters the shared world. Milestones 1–8 are implemented. The user confirmed that Milestone 8 works.
 
 Visible now:
 
-- Guest onboarding with nickname and avatar
+- Guest onboarding with nickname and one of six avatars: Maple, Rio, Luna, Cedar, Ivy, or Theo
 - Create-world flow with default name “Our Kindness Meadow”
-- Illustrated meadow background
+- Illustrated meadow background, preloaded so the first paint is the painted meadow
 - Dynamic SVG desire path with permanent wear and time-based recent activity
 - Actual world members as sprite friends, placed in deterministic lawn slots
 - Idle or rest poses from 7-day presence
+- Two-frame walks with stable facing, in-place turns, and full opacity during kindness walks
 - The current user’s avatar walks from the nearer path end, deepens the path, and settles off the far end
-- Permanent unowned scenery, plus shop decorations placed by members
+- Local ambient strolling that does not deepen the path or award seeds
+- Permanent unowned scenery, including the two-seat gingham bench, plus shop decorations placed by members
 - Header: brand, world name, private seeds, Inventory, Invite, How to Play
-- Inventory with catalogue, private seed balance, and stacked personal inventory
+- Inventory with catalogue, private seed balance, stacked personal inventory, and a simplified selected-item action
 - Slot placement, moving, putting away, and owner-only permanent deletion of decorations
+- Illustrated cream, sage, and parchment UI art on buttons, chips, panels, and popups
 - Invite panel with shareable link, Copy Link, and link rotation
 - Join flow at `/join/:token`
 - Kindness logging persisted in Supabase, then the existing walk and path deepen
@@ -110,9 +116,7 @@ Still later:
 - Optional account upgrading
 - Realtime meadow updates
 - Optional environmental activity effects
-- Ambient friend idle motion, if later requested
-- Cedar, Ivy, and Theo, only after they have complete animation sets
-- Final visual and experience polishes, if the user requests them in the next conversation
+- Extra lawn slots, a broader decoration catalogue, or larger activity effects, only if requested
 
 ## Architecture
 
@@ -127,9 +131,10 @@ src/
   lib/supabase.ts              browser client from env vars
   components/chrome/           header, CTA, modal, notes, invite, how to play, inventory, placement, path preview, anchored popups
   components/ui/SoftPanel.tsx  cream panel variants for chrome
-  scene/                       meadow, path, avatars, decorations, camera, walk sequence, meadow life, ambient motion
-  data/                        types, placement, path derivation, shop catalogue, slots, inventory stacking, rewards, meadow interactions, tests
-  index.css                    theme tokens and reusable chrome classes
+  assets/uiAssets.ts           illustrated UI accents and the help icon
+  scene/                       meadow, path, avatars, decorations, camera, locomotion, walk sequence, meadow life, ambient motion
+  data/                        types, placement, path derivation, shop catalogue, slots, inventory stacking, rewards, meadow interactions, roam waypoints, tests
+  index.css                    theme tokens, illustrated chrome classes, and first-paint meadow background
 supabase/migrations/           schema, RLS, and secure functions
 vercel.json                    SPA rewrite so Vercel serves client-side routes
 ```
@@ -195,9 +200,12 @@ Walk lifecycle in `src/scene/useKindnessSequence.ts`:
 - `idle` → `preparing` → `walking` → `completing` → `exiting` → `idle`
 - Direction comes from `chooseWalkDirection()` in `src/scene/walkPlan.ts`
 - Exit rest comes from `chooseExitRest()`, avoiding the path and nearby obstacles
+- Facing, walk frames, and turning come from `src/scene/locomotion.ts`
+- Current timings: prepare 980ms, walk 9800ms, complete 780ms, exit 1180ms. A facing change also turns in place for 360ms
 - CTA, modal submit, friend clicks, and Escape stay locked while the sequence is running
 - Reduced motion skips travel, still applies deepen, seeds, and the message, and snaps the player to the exit rest
 - During the walk, established path look stays at the previous state while fresher wear follows the walker
+- Avatars stay fully opaque during the kindness walk
 
 Path derivation in `src/data/pathProgress.ts`:
 
@@ -213,7 +221,10 @@ wear = clamp(baseline * 0.78 + vibrancy * 0.28, 0.08, 0.92)
 Meadow life in `src/scene/useMeadowLife.ts`:
 
 - Compatible flowers and plants can be smelled; benches can be sat on
-- The current player, and occasionally idle friends, walk to a nearby target, lean, smell or sit, then return
+- The permanent gingham bench has two fixed seats. Purchased benches keep one seat
+- Sitting lasts 8400ms. A solo sitter does not move to the centre of the bench
+- If both gingham seats are occupied, the next visitor chooses another activity
+- The current player, and occasionally idle friends, walk to a nearby target, lean, smell or sit, then stand
 - Ambient walks pause during kindness walks, placement, and open panels
 - Reduced motion hides petals, butterflies, sway, and ambient walks; a chosen Smell or Sit still appears briefly without travel
 
@@ -303,14 +314,17 @@ Garden shop, private purchases, personal inventory, slot placement, owner move/p
 **M7 — Visual and experience polish.** Done and verified.  
 Nearest-endpoint walking and anchored popups; Inventory stacking and deletion; the 50% reflection bonus and How to Play field guide; the cream / sage / blush visual system; character smell/sit interactions and subtle meadow motion. The user confirmed that everything works.
 
+**M8 — Game feel, visual identity, and world expansion.** Done and verified.  
+Stable two-frame locomotion; ambient meadow walks; the two-seat gingham scenery bench; Cedar, Ivy, and Theo; illustrated UI; simplified Inventory actions; larger petals; first-paint meadow; sprite and catalogue drift tests. The user confirmed that everything works.
+
 **Next planned work**
 
-Final polishes, if the user requests them in the next conversation. Remaining later goals:
+Wait for the user to ask for the next polish or feature pass. Remaining later goals:
 
 - Optional account upgrading, if requested
 - Optional environmental activity effects, if requested
 - Realtime sync, only if later requested
-- Cedar, Ivy, and Theo, only after complete animation sets exist
+- Extra lawn slots or a broader decoration catalogue, only if requested
 
 ## Commands
 
@@ -323,6 +337,7 @@ npm test
 python -m pip install pillow
 python scripts/extract_sprites.py
 python scripts/make_path_textures.py
+python scripts/clean_m8_ui.py
 ```
 
 Dev server default: `http://localhost:5173/`.
@@ -348,4 +363,4 @@ Vercel:
 
 ## Current milestone
 
-Milestones 1–7 are complete. The user confirmed that Milestone 7 works. Do not start later work until the user asks. The next conversation is for final polishes.
+Milestones 1–8 are complete. The user confirmed that Milestone 8 works. Do not start later work until the user asks. The next conversation is for more changes and polishes. Read `PROGRESS.md` for unfinished local changes, known bugs, and the suggested start.

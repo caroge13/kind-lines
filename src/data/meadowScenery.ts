@@ -31,11 +31,11 @@ export const MEADOW_SCENERY: DecorationPlacement[] = [
   },
   {
     id: 'scenery-bench',
-    assetKey: 'decorations/bench',
+    assetKey: 'decorations/gingham-bench',
     ownerId: null,
-    x: 1264,
-    y: 492,
-    scale: 0.28,
+    x: 408,
+    y: 604,
+    scale: 0.2,
   },
   {
     id: 'scenery-watering-can',

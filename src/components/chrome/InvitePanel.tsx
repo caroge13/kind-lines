@@ -91,9 +91,9 @@ export function InvitePanel({ open, onClose }: InvitePanelProps) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -8, opacity: 0 }}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-xs"
+            className="w-full max-w-sm"
           >
-            <SoftPanel className="p-4">
+            <SoftPanel className="px-2 py-1">
               <div className="flex items-start justify-between gap-3">
                 <h2 className="text-base font-extrabold">Invite friends</h2>
                 <button

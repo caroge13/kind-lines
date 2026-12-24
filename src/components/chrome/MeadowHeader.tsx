@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { UI_ASSETS } from '../../assets/uiAssets'
 import { SoftPanel } from '../ui/SoftPanel'
 
 type MeadowHeaderProps = {
@@ -19,22 +20,25 @@ export function MeadowHeader({
   onHelp,
 }: MeadowHeaderProps) {
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-2 sm:gap-3 sm:p-5">
-      <div className="pointer-events-auto flex min-w-0 shrink flex-col gap-2 sm:flex-row sm:items-center">
-        <SoftPanel className="flex items-center gap-2 px-2.5 py-2 sm:px-4">
+    <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 p-2 sm:flex-nowrap sm:justify-between sm:gap-3 sm:p-5">
+      <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+        <SoftPanel variant="chip" className="flex shrink-0 items-center gap-1.5 whitespace-nowrap px-1 py-0.5 sm:gap-2 sm:px-2.5">
           <SproutIcon />
           <span className="text-sm font-extrabold tracking-tight sm:text-base">
             Kind Lines
           </span>
         </SoftPanel>
-        <SoftPanel className="flex items-center gap-2 px-2.5 py-2 sm:px-4">
+        <SoftPanel variant="chip" className="hidden min-w-0 items-center gap-1.5 px-1 py-0.5 sm:flex sm:gap-2 sm:px-2.5">
           <PeopleIcon />
           <span className="truncate text-sm font-bold sm:text-base">{worldName}</span>
         </SoftPanel>
       </div>
 
-      <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-        <SoftPanel className="relative flex items-center gap-1.5 px-2 py-2 sm:px-3">
+      <div className="pointer-events-auto flex shrink-0 items-center gap-1 sm:gap-2">
+        <SoftPanel
+          variant="chip"
+          className="relative flex items-center gap-1.5 px-1.5 py-0.5 sm:px-2"
+        >
           <SeedIcon />
           <motion.span
             key={seeds}
@@ -52,14 +56,14 @@ export function MeadowHeader({
           type="button"
           onClick={onShop}
           aria-label="Open inventory"
-          className="kl-nav px-2.5 py-2 text-sm sm:px-4"
+          className="kl-nav whitespace-nowrap px-1 sm:px-2"
         >
           Inventory
         </button>
         <button
           type="button"
           onClick={onInvite}
-          className="kl-nav-strong px-2.5 py-2 text-sm sm:px-4"
+          className="kl-nav-strong whitespace-nowrap px-1 sm:px-2"
         >
           Invite
         </button>
@@ -67,11 +71,23 @@ export function MeadowHeader({
           type="button"
           onClick={onHelp}
           aria-label="Open how to play"
-          className="kl-icon-btn grid h-9 w-9 place-items-center sm:h-10 sm:w-10"
+          className="kl-icon-btn grid h-10 w-10 place-items-center sm:h-11 sm:w-11"
         >
-          <BookIcon />
+          <img
+            src={UI_ASSETS.helpRoundIcon}
+            alt=""
+            className="h-full w-full object-contain"
+          />
         </button>
       </div>
+
+      <SoftPanel
+        variant="chip"
+        className="pointer-events-auto flex w-fit max-w-full items-center gap-1.5 px-1 py-0.5 sm:hidden"
+      >
+        <PeopleIcon />
+        <span className="text-sm font-bold">{worldName}</span>
+      </SoftPanel>
     </header>
   )
 }
@@ -101,21 +117,6 @@ function SeedIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M8 13c3.4-2.2 5-5 5-7.4C10.2 5.8 8.4 7.4 8 9.2 7.6 7.4 5.8 5.8 3 5.6 3 8 4.6 10.8 8 13Z" fill="#6f8b5c" />
-    </svg>
-  )
-}
-
-function BookIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-      <path
-        d="M3.2 4.1c1.8-.7 3.6-.7 5.3.3 1.7-1 3.5-1 5.3-.3v9.3c-1.8-.7-3.6-.7-5.3.3-1.7-1-3.5-1-5.3-.3V4.1Z"
-        fill="none"
-        stroke="#3d342c"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path d="M8.5 4.5v9.1" stroke="#3d342c" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   )
 }

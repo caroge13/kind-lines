@@ -1,6 +1,6 @@
 export type AvatarPose = 'idle' | 'walk' | 'rest' | 'lean' | 'smell' | 'sit'
 
-export type CharacterKey = 'maple' | 'rio' | 'luna'
+export type CharacterKey = 'maple' | 'rio' | 'luna' | 'cedar' | 'ivy' | 'theo'
 
 export type KindnessNote = {
   id: string
@@ -73,12 +73,6 @@ export type KindnessContribution = {
   note: string | null
   createdAt: string
   seedsAwarded: number
-}
-
-export type LocalWorldState = {
-  version: 1
-  contributions: KindnessContribution[]
-  seedBalance: number
 }
 
 export type WalkPhase =

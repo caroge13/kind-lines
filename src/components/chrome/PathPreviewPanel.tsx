@@ -50,7 +50,7 @@ export function PathPreviewPanel({ onChange }: PathPreviewPanelProps) {
 
   return (
     <div className="absolute bottom-24 left-3 z-40 w-[min(18rem,calc(100%-1.5rem))]">
-      <SoftPanel className="p-3">
+      <SoftPanel className="px-2 py-1">
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-xs font-extrabold text-moss">Dev path preview</p>
