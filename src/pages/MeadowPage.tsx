@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DecorationPanel } from '../components/chrome/DecorationPanel'
 import { FriendProfilePanel } from '../components/chrome/FriendProfilePanel'
 import { InvitePanel } from '../components/chrome/InvitePanel'
@@ -6,7 +6,6 @@ import { KindnessCta } from '../components/chrome/KindnessCta'
 import { KindnessFeedback } from '../components/chrome/KindnessFeedback'
 import { KindnessModal } from '../components/chrome/KindnessModal'
 import { MeadowHeader } from '../components/chrome/MeadowHeader'
-import { PathPreviewPanel } from '../components/chrome/PathPreviewPanel'
 import { PlacementBar } from '../components/chrome/PlacementBar'
 import { HowToPlayPanel } from '../components/chrome/HowToPlayPanel'
 import { InventoryPanel } from '../components/chrome/InventoryPanel'
@@ -42,6 +41,14 @@ import {
   putAwayDecoration,
 } from '../services/kindLinesApi'
 import { StatusPage } from './StatusPage'
+
+const PathPreviewPanel = import.meta.env.DEV
+  ? lazy(() =>
+      import('../components/chrome/PathPreviewPanel').then((module) => ({
+        default: module.PathPreviewPanel,
+      })),
+    )
+  : null
 
 type PlacementMode = {
   ownedIds: string[]
@@ -744,8 +751,10 @@ export function MeadowPage() {
           onCancel={cancelPlacement}
         />
       ) : null}
-      {pathPreviewEnabled ? (
-        <PathPreviewPanel onChange={setPreviewPath} />
+      {pathPreviewEnabled && PathPreviewPanel ? (
+        <Suspense fallback={null}>
+          <PathPreviewPanel onChange={setPreviewPath} />
+        </Suspense>
       ) : null}
     </main>
   )

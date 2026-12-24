@@ -25,7 +25,48 @@ Handoff for the next agent. Read `PROJECT_SPEC.md` and `DESIGN_SPEC.md` first. A
 - Earlier friends/notes and persistence goals were absorbed into Milestone 3.
 - Account upgrading remains deferred.
 - The user asked agents to consult them before major product, UX, architecture, or design decisions.
-- Milestone 8 is approved. Phase A movement, Phase B bench plus avatar expansion, and Phase C illustrated UI plus inventory simplification are in place for visual review. Environmental and technical polish is still pending.
+- Milestone 8, game feel, visual identity, and world expansion, is complete. The user confirmed that everything works.
+- Milestone 8 Phase A is approved: stable facing, matching walk frames, slower readable walking, and local ambient strolling.
+- Milestone 8 Phase B is approved: two-seat gingham scenery bench, doubled sit time, and Cedar, Ivy, and Theo.
+- Milestone 8 Phase C is approved: illustrated UI and simplified Inventory actions.
+- Milestone 8 Phase D is approved: larger petals, first-paint meadow, drift tests, and leftover cleanup.
+- Milestone 8 Phase E verification is complete.
+
+Last verified on Thursday Dec 24, 2026 for the Milestone 8 handoff:
+
+- `npm test` passed: 50 tests across 10 files
+- `npm run lint` passed, with existing informational React warnings only
+- `npm run build` passed. The production main JS chunk is 670.73 kB, with the existing larger-than-500 kB warning
+- The production bundle still omits the development path preview
+- The user confirmed that Milestone 8 works
+
+Last verified on Thursday Dec 24, 2026 for Milestone 8 Phase E:
+
+- `npm test` passed: 50 tests across 10 files
+- `npm run lint` passed, with existing informational React warnings only
+- `npm run build` passed. The production main JS chunk remains 670.59 kB, with the existing larger-than-500 kB warning
+- Walk frames alternate, facing stays stable through a leftward bench walk, and avatars remain fully opaque
+- Opening the kindness journal interrupted a bench sit. A kindness walk stayed opaque, awarded the floor reward of 3 seeds, and settled at the far-end rest
+- Rio walked to the potted plant, leaned, then smelled the flowers. The gingham bench seated Rio on the right seat, then stood in front of the bench
+- Production onboarding and the production join screen offer Maple, Rio, Luna, Cedar, Ivy, and Theo. All 42 character pose sprites loaded from the library
+- Inventory purchase, stacked `Mushroom × 3`, sequential placement of two copies, Move, Find, Put away, and confirmed deletion of one copy all worked. Deletion did not refund seeds
+- Desktop 1440×900 and mobile 390×844 keep header chrome, Inventory, How to Play, and the kindness journal on screen. Mobile shows “Drag to look around”, and both viewports can pan
+- Refresh restored the TestGuest meadow, 62 seeds, and the two remaining mushrooms
+- Unauthenticated callers cannot read private tables, write kindness logs, or run `get_meadow_state` / `delete_decorations`. Authenticated guests still cannot write wallets or insert logs directly. The live shop lists 16 items
+- `/?pathPreview=1` still opens the development preview and is absent from the production bundle. `/join/:token` serves the invite screen in the production preview, and a member visiting their own invite returns to the meadow
+
+Last verified on Thursday Dec 24, 2026 for Milestone 8 Phase D:
+
+- Falling petals are larger and remain visible near the left cherry blossoms on desktop and after panning a phone
+- The first paint shows `meadow.png` behind the loading card. `MeadowScene` initializes camera metrics from the window so the painted meadow can render immediately
+- Vitest checks runtime sprite width/height against the library PNGs, and shop catalogue prices plus slot coordinates against the SQL seed data
+- Unused leftovers were removed: `SceneObject.tsx`, `SoftNotice.tsx`, `localWorld.ts`, `PLAYER_FRIEND_ID`, and `LocalWorldState`
+- The development path preview stays available at `/?pathPreview=1` and is omitted from the production bundle
+- The production main JS chunk is 670.59 kB. React, Supabase, and Motion still dominate that size. Inventory stays in the main bundle because it is primary meadow chrome
+- Desktop 1440×900 and mobile 390×844 keep header Inventory, petals, and the existing meadow chrome working
+- `npm test` passed: 50 tests
+- `npm run lint` passed, with existing informational React warnings only
+- `npm run build` passed. The production bundle still warns that the main JS chunk is larger than 500 kB
 
 Last verified on Thursday Dec 24, 2026 for Milestone 8 Phase C:
 
@@ -80,10 +121,11 @@ Last verified on Wednesday Dec 23, 2026:
 - Local production preview at `http://localhost:4173/join/:token` serves the invite screen. `vercel.json` rewrites client routes to `/index.html`
 - `.env` exists locally and is gitignored
 - Git remote is `origin` → `https://github.com/caroge13/kind-lines.git`
-- Current branch is `milestone-7-visual-polish`
+- Current branch is `milestone-8-game-feel`, tracking `origin/milestone-8-game-feel` at `3b5e3df`
+- `origin/main` is at `80b76a0`, the Milestone 7 merge. Local `main` is behind `origin/main`
 - Milestone 6 code remains committed as `09958a2` on `milestone-6-shop-decorations`
-- Milestone 7 Phases A–C are committed as `3a7b523` on `milestone-7-visual-polish`
-- Milestone 7 Phases D–F, this handoff, and `vercel.json` are included in the Milestone 7 completion commit on `milestone-7-visual-polish`
+- Milestone 7 is committed as `fd3492f` on `milestone-7-visual-polish`
+- Milestone 8 Phases A–C are committed as `3b5e3df` on `milestone-8-game-feel`
 
 ## Completed
 
@@ -228,21 +270,34 @@ Phase F, complete:
 
 ### Milestone 8 — Game feel, visual identity, and world expansion
 
-Phase A, in place for visual review:
+Phase A, approved:
 
 - Walk frames share one facing direction, characters turn before walking, and walking is slow enough for footsteps to read
 - Ambient strolling stays local and never deepens the path
 
-Phase B, in place for visual review:
+Phase B, approved:
 
 - Permanent scenery uses the two-seat gingham bench on the left lawn
 - Cedar, Ivy, and Theo joined onboarding and share the existing movement and interaction system
 
-Phase C, in place for visual review:
+Phase C, approved:
 
 - Milestone 8 UI art was cleaned into `src/assets/library/ui/` without modifying the original pack
 - Buttons, nav, chips, parchment panels, speech cards, and menus use the illustrated assets through real HTML/CSS controls
 - Inventory keeps the stacked grid. The selected item now has one contextual primary action and compact Manage controls for Find, Move, Put away, and Delete
+
+Phase D, approved:
+
+- Falling petals use a larger size so they stay readable near the left blossoms
+- First paint preloads and paints `meadow.png` on the meadow fallback color sampled from the art, `#a9ab68`
+- Runtime sprite sizes and shop catalogue data are covered by drift tests
+- Unused scene, notice, and local-world leftovers were removed
+- Production output omits the development path preview. The main JS chunk warning remains because the app libraries dominate the bundle
+
+Phase E, complete:
+
+- Regression-tested movement, bench seating, six avatars, inventory, desktop and mobile layouts, live Supabase security, persistence, and production routing
+- The user confirmed that everything works
 
 ## Current implementation notes
 
@@ -265,8 +320,11 @@ Working interactions:
 - Invite, Inventory, and How to Play open real panels; Settings is nested in How to Play
 - Chrome uses illustrated cream, sage, and blush UI art over the cream / sage / blush visual system, with a sage kindness CTA
 - Inventory selected items show owned, placed, and ready counts, then Place in meadow or Find in meadow
-- Smell compatible flowers or plants, and sit on a bench
+- Walk with two matching frames, stable facing, and an in-place turn when direction changes
+- Stroll locally around the lawn without deepening the path
+- Smell compatible flowers or plants, and sit on the two-seat gingham bench or a purchased wooden bench
 - See falling petals, drifting butterflies, and slight plant sway
+- First paint shows `meadow.png` on the sampled meadow fallback color `#a9ab68`
 - Escape closes overlays when a walk is not running, and cancels placement
 - Drag to pan when the scaled world is larger than the viewport
 - Without `.env`, the app shows a calm unconnected screen
@@ -295,9 +353,11 @@ Milestone 2 local progress remains in `kind-lines.local-world.v1` and is not imp
   - `supabase/migrations/20261223_milestone7_reflection_bonus.sql`
 - Path derivation lives in `src/data/pathProgress.ts`
 - Path rendering lives in `src/scene/DesirePath.tsx`
-- Development path preview lives in `src/components/chrome/PathPreviewPanel.tsx`
+- Development path preview lives in `src/components/chrome/PathPreviewPanel.tsx` and is lazy-loaded only when `import.meta.env.DEV` is true
 - Walk sequence remains in `src/scene/useKindnessSequence.ts`
 - Walk direction and exit rest live in `src/scene/walkPlan.ts`
+- Facing, walk frames, turning, and travel duration live in `src/scene/locomotion.ts`
+- Ambient lawn waypoints and roam obstacles live in `src/data/meadowRoam.ts`
 - Member placement lives in `src/data/memberPlacement.ts`
 - Friend notes UI lives in `src/components/chrome/FriendProfilePanel.tsx`
 - Permanent scenery lives in `src/data/meadowScenery.ts`
@@ -357,19 +417,14 @@ Important RPC surface:
 
 These are real current issues, not future-milestone gaps.
 
-- `MeadowScene` renders nothing until viewport metrics exist, so the first paint can flash the green body background.
-- Runtime `assets.ts` is hand-maintained and can drift from `manifest.json`. Bench and fence already override extractor `anchorX`.
-- Shop catalogue prices and slot coordinates are duplicated in `src/data/decorations.ts` and the SQL migrations. The server remains authoritative for purchases and placement.
-- `src/scene/SceneObject.tsx` is unused after decorations moved to `DecorationSprite`.
+- Runtime `assets.ts` is hand-maintained. Bench and fence already override extractor `anchorX`. Vitest now checks sprite width and height against the library PNGs.
+- Shop catalogue prices and slot coordinates are duplicated in `src/data/decorations.ts` and the SQL migrations. The server remains authoritative for purchases and placement. Vitest now checks the TypeScript catalogue and slots against the SQL seed data.
 - `scripts/inspect_sprites.py` is a leftover debug script, not part of the asset pipeline.
-- `src/components/chrome/SoftNotice.tsx` is unused after Invite and Settings became real panels.
-- `src/data/localWorld.ts` remains only so the old prototype key is documented and unused.
-- `src/data/player.ts` still exports `PLAYER_FRIEND_ID = 'rio'`, but the live player is the authenticated profile id.
+- Milestone 2 `localStorage` key `kind-lines.local-world.v1` is preserved and unused. The unused `localWorld.ts` helper file was removed.
 - Daily seed rewards use a UTC day so the server can enforce them. The client formula file remains a mirror of that logic, including the reflection bonus.
 - Git is available; current remote is `origin` → `https://github.com/caroge13/kind-lines.git`.
-- Milestone 6 lives on `milestone-6-shop-decorations`. `main` still points at the Milestone 5 handoff.
-- `README.md` still describes Milestones 1–6 and the old Settings header. The current source of truth is `PROJECT_SPEC.md`, `DESIGN_SPEC.md`, and this file.
-- Walk cycles now use two frames plus bob and flip.
+- Milestone 6 lives on `milestone-6-shop-decorations`. Local `main` is still at the Milestone 5 handoff and is behind `origin/main`, which includes the Milestone 7 merge.
+- Walk cycles now use two frames plus bob and flip. Facing hysteresis lives in `src/scene/locomotion.ts`.
 - The camera does not follow the walker, so the path start or end can sit near the edge of the initial framing on some viewports.
 - After a kindness walk, the current player stays at the far-end rest until refresh. Other browsers never see that stand position.
 - `mockWorld.seeds`, `mockWorld.path`, and `mockWorld.friends` are leftover preview fields. Runtime friends, seeds, path, and scenery come from Supabase or `meadowScenery.ts`.
@@ -382,14 +437,15 @@ These are real current issues, not future-milestone gaps.
 - If the Milestone 6 migration is missing, the shop overlay opens and reports that the garden shop is not ready yet.
 - If the Milestone 7 shop migration is missing, the shop still lists the original six items, and deletion reports that letting treasures go is not ready yet.
 - If the reflection-bonus migration is missing, kindness notes still award only the daily base seeds.
-- Lint currently reports informational React warnings in `InvitePanel.tsx`, `JoinWorldPage.tsx`, `MeadowPage.tsx`, `SessionProvider.tsx`, and `useMeadowLife.ts`.
+- Lint currently reports informational React warnings in `InvitePanel.tsx`, `JoinWorldPage.tsx`, `MeadowPage.tsx`, and `SessionProvider.tsx`.
+- How to Play copy in `src/components/chrome/HowToPlayPanel.tsx` currently differs from the last committed Milestone 8 text. Treat the working-tree copy as current unless the user asks to revert it.
 
 ## Known visual and technical limitations
 
 - The path reads as worn grass, but it is still simpler than a painted desire line.
 - Quiet-path grass regrowth is a mask and texture treatment, not painted meadow growth.
 - Sprite art is sharper and darker-outlined than the meadow painting.
-- Only three unique character sets exist.
+- Six unique character sets exist: Maple, Rio, Luna, Cedar, Ivy, and Theo.
 - Standalone trees, flowers, rocks, shrubs, grass, and lilies are extracted but not placed.
 - Permanent scenery other than the potted plant and bench cannot be selected or moved. Shop decorations can.
 - Shop placement uses predefined slots rather than free dragging.
@@ -408,16 +464,16 @@ These are real current issues, not future-milestone gaps.
 
 ## Outstanding work
 
-Milestone 8 is in progress. Remaining planned product work:
+Milestone 8 is complete. The user confirmed that everything works. Remaining planned product work:
 
-- Environmental and technical polish from the Milestone 8 plan, after Phase C visual review
 - Optional account upgrading, if requested
 - Realtime sync, only if later requested
 - Extra lawn slots, only if later requested
 - Larger environmental activity effects, if later requested
 - Broader decoration catalogue, only if later requested
+- Further changes and polishes, after the user asks
 
-Original friends/notes and persistence milestones were delivered inside Milestone 3. Milestone 4 polished the existing social loop. Milestone 5 added living path progression. Milestone 6 added the seed shop and owned decorations. Milestone 7 polished walking, inventory, rewards, help, visual chrome, and meadow life. Do not rebuild them unless the user asks for a specific enhancement.
+Original friends/notes and persistence milestones were delivered inside Milestone 3. Milestone 4 polished the existing social loop. Milestone 5 added living path progression. Milestone 6 added the seed shop and owned decorations. Milestone 7 polished walking, inventory, rewards, help, visual chrome, and meadow life. Milestone 8 added game feel, the two-seat bench, three more avatars, illustrated UI, and technical cleanup. Do not rebuild them unless the user asks for a specific enhancement.
 
 ## Relevant files
 
@@ -451,6 +507,8 @@ Scene:
 - `src/scene/useKindnessSequence.ts` — walk lifecycle
 - `src/scene/walkPlan.ts` — nearer-end choice and far-end rest
 - `src/scene/walkPlan.test.ts`
+- `src/scene/locomotion.ts` — facing hysteresis, walk frames, turning, travel duration
+- `src/scene/locomotion.test.ts`
 - `src/scene/popupPosition.ts` — anchored popup placement
 - `src/scene/popupPosition.test.ts`
 - `src/scene/FriendAvatar.tsx`
@@ -458,8 +516,8 @@ Scene:
 - `src/scene/PlacementMarker.tsx`
 - `src/scene/AmbientLife.tsx` — petals and butterflies
 - `src/scene/useMeadowLife.ts` — smell, sit, and ambient meadow walks
-- `src/scene/SceneObject.tsx` — unused leftover after Milestone 6
 - `src/scene/assets.ts` — runtime sprite catalog
+- `src/scene/assets.test.ts` — runtime sprite sizes match library PNGs
 
 UI:
 
@@ -476,7 +534,6 @@ UI:
 - `src/components/chrome/AnchoredPopup.tsx`
 - `src/components/chrome/PathPreviewPanel.tsx` — development only
 - `src/components/chrome/MeadowBackdropScreen.tsx`
-- `src/components/chrome/SoftNotice.tsx` — unused leftover
 - `src/components/ui/SoftPanel.tsx`
 - `src/assets/uiAssets.ts` — illustrated UI accents and the help icon
 - `src/assets/library/ui/` — cleaned Milestone 8 UI art
@@ -490,6 +547,8 @@ Data and backend:
 - `src/data/meadowScenery.ts`
 - `src/data/meadowInteractions.ts`
 - `src/data/meadowInteractions.test.ts`
+- `src/data/meadowRoam.ts`
+- `src/data/meadowRoam.test.ts`
 - `src/data/decorations.ts`
 - `src/data/decorations.test.ts`
 - `src/data/inventory.ts`
@@ -503,8 +562,7 @@ Data and backend:
 - `src/data/pathPreview.ts`
 - `src/data/seedRewards.ts`
 - `src/data/seedRewards.test.ts`
-- `src/data/localWorld.ts` — unused Milestone 2 local store
-- `src/data/player.ts` — rest coordinates; leftover `PLAYER_FRIEND_ID`
+- `src/data/player.ts` — rest coordinates
 - `src/data/encouragements.ts`
 - `supabase/migrations/20261221_milestone3_shared_worlds.sql`
 - `supabase/migrations/20261221_milestone6_shop_decorations.sql`
@@ -522,6 +580,8 @@ Assets and scripts:
 - `src/assets/kind_lines_m8_asset_pack/` original Milestone 8 character, bench, and UI art
 - `scripts/extract_sprites.py`
 - `scripts/make_path_textures.py`
+- `scripts/clean_m8_ui.py`
+- `scripts/integrate_m8_characters.py`
 - `scripts/inspect_sprites.py` — leftover debug script
 
 Docs:
@@ -534,22 +594,24 @@ Docs:
 
 ## Unfinished changes
 
-Before this handoff commit, Milestone 7 Phases D–F, the matching spec updates, supplemental meadow-life sprites, and `vercel.json` were local. They are included in the Milestone 7 completion commit.
+Milestone 8 Phases A–C are committed as `3b5e3df` on `milestone-8-game-feel` and pushed to `origin/milestone-8-game-feel`.
 
-After that commit and push:
+Uncommitted local work on `milestone-8-game-feel`:
 
-- There should be no unfinished feature work on `milestone-7-visual-polish`.
-- `supabase/.temp/` is a local CLI cache and should stay uncommitted.
-- `.env` stays local and gitignored.
-- `dist/` is gitignored.
+- Milestone 8 Phase D code: first-paint meadow in `index.html` and `src/index.css`, camera metric init in `MeadowScene.tsx`, larger petals in `AmbientLife.tsx`, lazy path preview in `MeadowPage.tsx`, leftover deletions including `PLAYER_FRIEND_ID` and `LocalWorldState`, catalogue/sprite tests
+- How to Play copy tweak in `src/components/chrome/HowToPlayPanel.tsx`
+- This handoff update in `PROJECT_SPEC.md`, `DESIGN_SPEC.md`, `PROGRESS.md`, and `README.md`
+- `supabase/.temp/cli-latest` is a local CLI cache. It is currently staged and should stay uncommitted
+- `.env` stays local and gitignored
+- `dist/` is gitignored
+
+Do not commit unless the user asks. If a commit is requested, leave `supabase/.temp/` out of it.
 
 Housekeeping still open, not required for the next feature milestone:
 
-- Remove or replace unused leftovers: `SoftNotice.tsx`, `SceneObject.tsx`, `localWorld.ts` write helpers, `inspect_sprites.py`
-- Keep runtime sprite metadata in sync with the manifest
-- Keep the client catalogue and slot list in sync with the SQL seed data
-- Update `README.md` so it matches the Milestone 7 app, if the user wants that
-- Consider code-splitting if the production chunk warning becomes a real concern
+- `scripts/inspect_sprites.py` remains a leftover debug script
+- Consider further code-splitting only if the production chunk warning becomes a real concern. Inventory stays in the main bundle because it is primary meadow chrome
+- `supabase/.temp/` is not listed in `.gitignore`
 
 ## Suggested start for the next agent
 
@@ -558,6 +620,6 @@ Housekeeping still open, not required for the next feature milestone:
 3. Confirm the Milestone 6 migration has been applied if shop data does not load.
 4. Confirm the live shop lists 16 items. If deletion fails, re-apply `supabase/migrations/20261223_milestone7_inventory_shop.sql`.
 5. If notes still award only the base seeds, re-apply `supabase/migrations/20261223_milestone7_reflection_bonus.sql`.
-6. Confirm you are on `milestone-7-visual-polish` and that it includes the Milestone 7 completion commit.
-7. Wait for the user to describe the final polishes. Do not start later work until they ask.
-8. Work on a branch unless the user asks otherwise. Do not rebuild the meadow, re-extract assets, rework auth, or add Realtime unless the user asks. Continue Milestone 8 from Phase D after the user reviews Phase C.
+6. Confirm you are on `milestone-8-game-feel`.
+7. Treat Milestone 8 as complete. Wait for the user to ask for the next changes or polishes. Do not commit or push unless they ask.
+8. Work on a branch unless the user asks otherwise. Do not rebuild the meadow, re-extract assets, rework auth, or add Realtime unless the user asks. Preserve the current How to Play copy unless the user asks to change it.

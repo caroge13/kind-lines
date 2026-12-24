@@ -99,9 +99,22 @@ export function MeadowScene({
     moved: boolean
   } | null>(null)
 
-  const [viewport, setViewport] = useState({ width: 0, height: 0 })
-  const [metrics, setMetrics] = useState<WorldMetrics | null>(null)
-  const [pan, setPan] = useState({ x: 0, y: 0 })
+  const [viewport, setViewport] = useState(() => readViewportSize())
+  const [metrics, setMetrics] = useState<WorldMetrics | null>(() => {
+    const size = readViewportSize()
+    return size.width > 0 && size.height > 0
+      ? getWorldMetrics(size.width, size.height)
+      : null
+  })
+  const [pan, setPan] = useState(() => {
+    const size = readViewportSize()
+    if (size.width === 0 || size.height === 0) return { x: 0, y: 0 }
+    return getInitialPan(
+      size.width,
+      size.height,
+      getWorldMetrics(size.width, size.height),
+    )
+  })
 
   useEffect(() => {
     const node = viewportRef.current
@@ -351,6 +364,11 @@ export function MeadowScene({
       ) : null}
     </div>
   )
+}
+
+function readViewportSize() {
+  if (typeof window === 'undefined') return { width: 0, height: 0 }
+  return { width: window.innerWidth, height: window.innerHeight }
 }
 
 function isPlantAsset(assetKey: string) {

@@ -15,6 +15,19 @@
       rel="stylesheet"
     />
     <title>Kind Lines</title>
+    <link rel="preload" as="image" href="/src/assets/meadow.png" />
+    <style>
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+        background: #a9ab68;
+      }
+      body {
+        background: #a9ab68 url('/src/assets/meadow.png') center / cover no-repeat;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

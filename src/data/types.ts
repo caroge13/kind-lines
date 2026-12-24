@@ -75,12 +75,6 @@ export type KindnessContribution = {
   seedsAwarded: number
 }
 
-export type LocalWorldState = {
-  version: 1
-  contributions: KindnessContribution[]
-  seedBalance: number
-}
-
 export type WalkPhase =
   | 'idle'
   | 'preparing'

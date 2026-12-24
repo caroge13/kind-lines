@@ -114,10 +114,10 @@ function GuideDetails() {
   return (
     <div className="space-y-4 pb-2 text-sm font-semibold text-ink">
       <section>
-        <h3 className="text-sm font-extrabold">What are Kind Lines?</h3>
+        <h3 className="text-sm font-extrabold">What is Kind Lines?</h3>
         <p className="mt-1 text-ink-soft">
           Kind Lines is inspired by desire paths: the little trails that form
-          when people keep walking across grass.
+          when people keep walking across grass instead of staying on the path. The more people walk on it, the deeper the desire path, which encourages even more people to walk on it.
         </p>
         <p className="mt-2 text-ink-soft">
           Every time you do something kind, your avatar walks the meadow’s

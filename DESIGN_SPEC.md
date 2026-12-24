@@ -19,7 +19,7 @@ Palette in use:
 - sage `#6f8b5c` / moss `#4f6843` / sage wash `#e5eedc`
 - earth `#8a6a4c` / path `#c4a07a`
 - blush `#d7a0a6` / blush wash `#f6e6e6` / danger `#8b4d58`
-- meadow fallback background `#8eae58`
+- meadow fallback background `#a9ab68`, sampled from `meadow.png`
 - active presence sage `#6f8b5c`
 
 Button and surface roles:
@@ -65,6 +65,8 @@ How to Play panel:
 
 - Opens from the book icon in the header
 - Feels like a small field guide: what Kind Lines is, how to play, and a little extra
+- The opening heading is “What is Kind Lines?”
+- The opening copy explains desire paths: trails that form when people keep walking across grass instead of staying on the path, and that more walking deepens the path
 - Mentions the optional 50% reflection bonus for notes, and only here
 - Clarifies that logging stays unlimited, daily seed rewards diminish, notes are visible to friends, and there are no leaderboards or punitive streaks
 - Settings lives as a discreet button in this panel
@@ -149,14 +151,14 @@ Layers, back to front:
 5. Placement markers while placing
 6. UI overlays
 
-`DecorationSprite`, `SceneObject`, and `FriendAvatar` share one rule: stored `x/y` is the feet or base, not the top-left corner. Runtime rendering uses `DecorationSprite` for scenery and shop items. `SceneObject` remains in the repo but is unused by the current meadow.
+`DecorationSprite` and `FriendAvatar` share one rule: stored `x/y` is the feet or base, not the top-left corner. Runtime rendering uses `DecorationSprite` for scenery and shop items.
 
 ```
 left = x * worldScale - width * anchorX
 top  = y * worldScale - height * anchorY
 ```
 
-Avatar display height is 132 world units, or 118 for `rest`. Width follows the sprite aspect ratio. When a sprite is flipped to face left, `anchorX` is mirrored as `1 - anchorX`.
+Avatar display height is 132 world units, or 118 for `rest` and `sit`. Width follows the sprite aspect ratio. When a sprite is flipped to face left, `anchorX` is mirrored as `1 - anchorX`.
 
 Runtime anchors live in `src/scene/assets.ts`. `src/assets/library/manifest.json` stores extractor anchors. Bench and fence currently override the manifest and use `anchorX: 0.5` so they sit visually centered.
 
@@ -259,20 +261,25 @@ The current user walks the path. The walk starts from wherever the player is cur
 Sequence:
 
 1. Ease from the current stand to the nearer path end
-2. Walk the full curve with a two-frame walk cycle, a small footstep bob, and a horizontal flip when travel is leftward
-3. Pause at the far path end while seeds and the encouragement appear
-4. Step off the far end to an open rest spot, avoiding the path and nearby obstacles
+2. If the needed facing differs from the current facing, turn in place first
+3. Walk the full curve with a two-frame walk cycle, a small footstep bob, and a horizontal flip when travel is leftward
+4. Pause at the far path end while seeds and the encouragement appear
+5. Step off the far end to an open rest spot, avoiding the path and nearby obstacles
 
 The walk does not retrace the path back to the original lawn slot.
 
+Position, facing, and walk frame are separate. Both walk frames face the same direction. Facing updates only when horizontal travel exceeds 10 world units, so a slight curve does not flip the sprite mid-stride.
+
 Current timings:
 
-- prepare: 520 ms
-- walk: 4000 ms
+- prepare: 980 ms
+- in-place turn, when facing changes: 360 ms
+- walk: 9800 ms
+- walk-frame interval: 280 ms
 - complete: 780 ms
-- step off the path: 520 ms
+- step off the path: 1180 ms
 
-After the walk, the player stays at that exit rest until the next kindness log or a page refresh. Refresh restores the deterministic lawn slot.
+After the walk, the player stays at that exit rest until the next kindness log or a page refresh. Refresh restores the deterministic lawn slot. Ambient strolling can later start from that rest.
 
 Reduced-motion skips travel and applies the deepen, seeds, message, and exit rest immediately.
 
@@ -331,7 +338,7 @@ Shop catalogue and prices:
 | birdbath | 34 |
 | lantern | 36 |
 | fence | 48 |
-| bench | 60 |
+| wooden bench | 60 |
 
 Smellable items: potted plant, lavender, sunflower, hydrangea, flowering shrub, pink flowers, and white flowers. Sit targets: the permanent gingham bench, and any purchased wooden bench.
 
@@ -353,7 +360,8 @@ Meadow life:
 - Kindness walking interrupts ambient activity and takes priority
 - Avatars stay fully opaque during a kindness walk; only locked controls fade
 - Interactions pause during kindness walks, placement, and open panels
-- A few cherry petals fall near the left blossoms, and one or two butterflies drift across the lawn
+- A few cherry petals fall near the left blossoms, and one or two butterflies drift across the lawn. Petals are sized to stay readable on desktop and phone
+- The first paint preloads `meadow.png` and uses that art, plus the sampled meadow fallback color, while session and world data load
 - Placed plants and flowers sway very slightly
 - Reduced motion hides petals, butterflies, sway, and ambient walks; a chosen Smell or Sit still appears briefly without travel
 
@@ -397,7 +405,7 @@ To add a sprite:
 3. Import the PNG in `src/scene/assets.ts` with size and ground anchor.
 4. Place it with world coordinates.
 
-If extraction changes a used sprite’s size, update `assets.ts`. The runtime catalog does not read `manifest.json` automatically.
+If extraction changes a used sprite’s size, update `assets.ts`. The runtime catalog does not read `manifest.json` automatically. Vitest checks each runtime sprite’s width and height against the matching library PNG. Shop catalogue prices and slot coordinates are also checked against the SQL seed migrations.
 
 Character reuse: if `characterKey` is unknown, `resolveCharacterKey()` picks one of the six known avatars from a hash of friend id.
 
@@ -409,6 +417,7 @@ Walk sprites currently face right. Flip them when travel is leftward.
 - Mobile: same world, cover/pan, avatars large enough to tap.
 - Initial mobile framing keeps the path and the first meadow friends in view.
 - Header controls must stay fully on screen on narrow phones.
+- On a phone, the world name sits on its own row so it is not truncated.
 - A “Drag to look around” hint appears below `md` when panning is possible.
 - On a narrow phone, early friend slots can sit close to the edge but should remain tappable.
 - The kindness panel must stay usable on small screens.
@@ -421,7 +430,7 @@ Walk sprites currently face right. Flip them when travel is leftward.
 - The path is an SVG wear treatment, not a painted trail.
 - Quiet-path grass regrowth is a mask and texture treatment, not painted meadow growth.
 - Sprite outlines are darker and sharper than the background painting.
-- Only three unique character sets exist.
+- Six unique character sets exist: Maple, Rio, Luna, Cedar, Ivy, and Theo.
 - Walk animation uses two frames plus bob and flip.
 - Shop placement uses predefined lawn slots rather than free dragging.
 - Permanent scenery stays in the meadow even after shop items are placed.

@@ -15,7 +15,7 @@
   --color-blush: #d7a0a6;
   --color-blush-wash: #f6e6e6;
   --color-danger: #8b4d58;
-  --color-meadow: #7fb35c;
+  --color-meadow: #a9ab68;
 }
 
 html,
@@ -28,7 +28,7 @@ body,
 body {
   font-family: var(--font-sans);
   color: var(--color-ink);
-  background: #8eae58;
+  background: #a9ab68 url('./assets/meadow.png') center / cover no-repeat;
   overflow: hidden;
 }
 
