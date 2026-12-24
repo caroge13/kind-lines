@@ -39,6 +39,14 @@ export type PathWalkReveal = {
   wear: number
 }
 
+export type MeadowCamera = {
+  panX: number
+  panY: number
+  scale: number
+  viewportWidth: number
+  viewportHeight: number
+}
+
 export type DecorationPlacement = {
   id: string
   assetKey: string
@@ -74,4 +82,4 @@ export type WalkPhase =
   | 'preparing'
   | 'walking'
   | 'completing'
-  | 'returning'
+  | 'exiting'

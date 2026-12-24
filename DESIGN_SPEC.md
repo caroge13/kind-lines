@@ -25,13 +25,13 @@ Palette in use:
 Keep this layout unless the user asks to change it.
 
 - Top left: Kind Lines brand, world name
-- Top right: seeds, Shop, Invite, Settings
+- Top right: seeds, Inventory, Invite, How to Play
 - Bottom center: “I did something kind!”
 - Friend notes: top sheet below the header on small screens, left panel on `sm+`
 - A one-member meadow shows “Just you for now. Invite a friend whenever you like.” under the world name. It does not show member counts.
 - Kindness modal: bottom-aligned on small screens, centered on `sm+`
 - Kindness feedback: quiet message and seed reward above the CTA
-- Invite/Settings/Shop: small panel at top right
+- Invite/How to Play/Inventory: small panel at top right
 - Onboarding, create-world, join, and status screens use the meadow backdrop and the same cream panel language
 - Escape closes overlays when a walk is not running
 - Opening one overlay closes the others
@@ -43,10 +43,14 @@ Invite panel:
 - Copy Link, which becomes “Link copied” after a successful copy
 - Make a new link, which rotates and revokes the previous token
 
-Settings panel:
+How to Play panel:
 
-- Shows nickname and avatar
-- Explains that progress is saved in this browser
+- Opens from the book icon in the header
+- Feels like a small field guide: what Kind Lines is, how to play, and a little extra
+- Mentions the optional 50% reflection bonus for notes, and only here
+- Clarifies that logging stays unlimited, daily seed rewards diminish, notes are visible to friends, and there are no leaderboards or punitive streaks
+- Settings lives as a discreet button in this panel
+- Settings still shows nickname, avatar, and the browser-saved guest explanation
 - No account-upgrade flow yet
 
 Shop panel:
@@ -77,6 +81,7 @@ Kindness logging is day-neutral:
 - “Just take a step” submits with no note
 - Ctrl/Cmd+Enter submits from the note field
 - The CTA label becomes “Walking the path…” and submit actions lock while the sequence is running
+- The logging panel does not mention the reflection bonus
 - Failed saves reopen the modal with a short friendly error and do not deepen the path or award seeds
 - After a successful walk, one of these messages appears: “Every little step counts.”, “Another step toward a kinder world.”, “Little things make a difference.”, “The path grows with you.”
 
@@ -117,7 +122,7 @@ Layers, back to front:
 4. Placement markers while placing
 5. UI overlays
 
-`SceneObject` and `FriendAvatar` share one rule: stored `x/y` is the feet or base, not the top-left corner.
+`DecorationSprite`, `SceneObject`, and `FriendAvatar` share one rule: stored `x/y` is the feet or base, not the top-left corner. Runtime rendering uses `DecorationSprite` for scenery and shop items. `SceneObject` remains in the repo but is unused by the current meadow.
 
 ```
 left = x * worldScale - width * anchorX
@@ -277,7 +282,9 @@ Permanent unowned scenery, spread across the meadow:
 | watering can | 1148, 892 | 0.20 |
 | fence | 1396, 488 | 0.22 |
 
-Shop decorations use the same sprites and scales. Slot coordinates live in `src/data/decorations.ts` and the Milestone 6 migration.
+Shop decorations use the same sprites and scales. There are 22 lawn slots: 8 small, 8 medium, and 6 large. Slot coordinates live in `src/data/decorations.ts` and the Milestone 6 migration. Keep those two lists in sync.
+
+Permanent scenery is not clickable. Shop decorations are clickable. During placement, friend and decoration clicks are disabled, the kindness CTA is hidden, and the mobile pan hint is hidden.
 
 Do not add the standalone trees or extra vegetation on top of the painted background unless the user asks.
 
@@ -331,6 +338,8 @@ Walk sprites currently face right. Flip them when travel is leftward.
 - On a narrow phone, early friend slots can sit close to the edge but should remain tappable.
 - The kindness panel must stay usable on small screens.
 - Friend notes on small screens sit below the header and leave the kindness CTA reachable.
+- The shop panel must fit on a phone. Placement must work by tapping markers, without hover.
+- During placement, the kindness CTA stays hidden so it does not cover the meadow.
 
 ## Visual limitations to respect
 

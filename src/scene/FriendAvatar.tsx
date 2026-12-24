@@ -7,6 +7,7 @@ type FriendAvatarProps = {
   active?: boolean
   facing?: 1 | -1
   bob?: number
+  walkFrame?: number
   interactive?: boolean
   onSelect: () => void
 }
@@ -17,10 +18,16 @@ export function FriendAvatar({
   active = false,
   facing = 1,
   bob = 0,
+  walkFrame = 0,
   interactive = true,
   onSelect,
 }: FriendAvatarProps) {
-  const sprite = getCharacterSprite(friend.characterKey, friend.pose, friend.id)
+  const sprite = getCharacterSprite(
+    friend.characterKey,
+    friend.pose,
+    friend.id,
+    walkFrame,
+  )
   const targetHeight = friend.pose === 'rest' ? 118 : 132
   const scale = targetHeight / sprite.height
   const width = sprite.width * scale * worldScale

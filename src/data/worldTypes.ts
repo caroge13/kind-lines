@@ -95,6 +95,11 @@ export type PlaceDecorationResult = {
   placed: PlacedDecoration
 }
 
+export type DeleteDecorationsResult = {
+  deletedIds: string[]
+  seedBalance: number
+}
+
 export type InvitePreview = {
   valid: boolean
   reason?: 'invalid' | 'revoked'

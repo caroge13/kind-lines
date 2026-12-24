@@ -2,6 +2,7 @@ import { SoftPanel } from '../ui/SoftPanel'
 
 type PlacementBarProps = {
   itemName: string
+  remainingCount?: number
   slotSelected: boolean
   noSlots: boolean
   busy?: boolean
@@ -12,6 +13,7 @@ type PlacementBarProps = {
 
 export function PlacementBar({
   itemName,
+  remainingCount = 1,
   slotSelected,
   noSlots,
   busy = false,
@@ -22,7 +24,10 @@ export function PlacementBar({
   return (
     <div className="absolute inset-x-3 bottom-5 z-30 flex justify-center sm:bottom-7">
       <SoftPanel className="w-full max-w-md p-3">
-        <p className="text-sm font-extrabold">Place {itemName}</p>
+        <p className="text-sm font-extrabold">
+          Place {itemName}
+          {remainingCount > 1 ? ` · ${remainingCount} left` : ''}
+        </p>
         <p className="mt-1 text-xs font-semibold text-[#7a6b78]">
           {noSlots
             ? 'Looks like this little corner is full!'

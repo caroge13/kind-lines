@@ -173,5 +173,75 @@
     "height": 1203,
     "anchorX": 0.4878,
     "anchorY": 0.9967
+  },
+  "characters/maple-walk-2": {
+    "src": "/src/assets/library/characters/maple-walk-2.png",
+    "width": 98,
+    "height": 146,
+    "anchorX": 0.4676,
+    "anchorY": 0.9658
+  },
+  "characters/rio-walk-2": {
+    "src": "/src/assets/library/characters/rio-walk-2.png",
+    "width": 102,
+    "height": 164,
+    "anchorX": 0.5146,
+    "anchorY": 0.9756
+  },
+  "characters/luna-walk-2": {
+    "src": "/src/assets/library/characters/luna-walk-2.png",
+    "width": 109,
+    "height": 156,
+    "anchorX": 0.4339,
+    "anchorY": 0.9744
+  },
+  "decorations/birdbath": {
+    "src": "/src/assets/library/decorations/birdbath.png",
+    "width": 116,
+    "height": 129,
+    "anchorX": 0.5,
+    "anchorY": 0.969
+  },
+  "decorations/flowering-shrub": {
+    "src": "/src/assets/library/decorations/flowering-shrub.png",
+    "width": 166,
+    "height": 144,
+    "anchorX": 0.5,
+    "anchorY": 0.9722
+  },
+  "decorations/garden-signpost": {
+    "src": "/src/assets/library/decorations/garden-signpost.png",
+    "width": 94,
+    "height": 140,
+    "anchorX": 0.5,
+    "anchorY": 0.9714
+  },
+  "decorations/hydrangea": {
+    "src": "/src/assets/library/decorations/hydrangea.png",
+    "width": 147,
+    "height": 125,
+    "anchorX": 0.5,
+    "anchorY": 0.968
+  },
+  "decorations/lavender": {
+    "src": "/src/assets/library/decorations/lavender.png",
+    "width": 124,
+    "height": 137,
+    "anchorX": 0.5,
+    "anchorY": 0.9708
+  },
+  "decorations/mossy-rock": {
+    "src": "/src/assets/library/decorations/mossy-rock.png",
+    "width": 161,
+    "height": 112,
+    "anchorX": 0.5,
+    "anchorY": 0.9554
+  },
+  "decorations/sunflower": {
+    "src": "/src/assets/library/decorations/sunflower.png",
+    "width": 141,
+    "height": 150,
+    "anchorX": 0.5,
+    "anchorY": 0.9667
   }
 }

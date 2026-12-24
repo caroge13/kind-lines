@@ -3,6 +3,7 @@ import type { MeadowSlot, PlacedDecoration } from '../data/worldTypes'
 import type {
   DecorationPlacement,
   Friend,
+  MeadowCamera,
   PathProgress,
   PathWalkReveal,
 } from '../data/types'
@@ -36,6 +37,7 @@ type MeadowSceneProps = {
   selectedDecorationId: string | null
   playerFacing?: 1 | -1
   playerBob?: number
+  playerWalkFrame?: number
   playerInteractive?: boolean
   friendsInteractive?: boolean
   decorationsInteractive?: boolean
@@ -48,6 +50,7 @@ type MeadowSceneProps = {
   onSelectFriend: (friendId: string) => void
   onSelectDecoration: (decorationId: string) => void
   onSelectSlot?: (slotId: string) => void
+  onCameraChange?: (camera: MeadowCamera) => void
 }
 
 export function MeadowScene({
@@ -60,6 +63,7 @@ export function MeadowScene({
   selectedDecorationId,
   playerFacing = 1,
   playerBob = 0,
+  playerWalkFrame = 0,
   playerInteractive = true,
   friendsInteractive = true,
   decorationsInteractive = true,
@@ -72,6 +76,7 @@ export function MeadowScene({
   onSelectFriend,
   onSelectDecoration,
   onSelectSlot,
+  onCameraChange,
 }: MeadowSceneProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const hasInitializedPan = useRef(false)
@@ -119,6 +124,17 @@ export function MeadowScene({
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (!metrics || !onCameraChange) return
+    onCameraChange({
+      panX: pan.x,
+      panY: pan.y,
+      scale: metrics.scale,
+      viewportWidth: viewport.width,
+      viewportHeight: viewport.height,
+    })
+  }, [metrics, onCameraChange, pan.x, pan.y, viewport.height, viewport.width])
 
   const canPan =
     metrics !== null &&
@@ -276,6 +292,7 @@ export function MeadowScene({
                 active={layer.item.id === selectedFriendId}
                 facing={isPlayer ? playerFacing : 1}
                 bob={isPlayer ? playerBob : 0}
+                walkFrame={isPlayer ? playerWalkFrame : 0}
                 interactive={
                   friendsInteractive && (isPlayer ? playerInteractive : true)
                 }

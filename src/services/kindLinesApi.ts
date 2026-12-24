@@ -3,6 +3,7 @@ import type {
   BootstrapState,
   InvitePreview,
   LogKindnessResult,
+  DeleteDecorationsResult,
   MeadowState,
   OwnedDecoration,
   PlaceDecorationResult,
@@ -103,6 +104,12 @@ export async function placeDecoration(ownedId: string, slotId: string) {
 export async function putAwayDecoration(ownedId: string) {
   return rpc<{ owned: OwnedDecoration }>('put_away_decoration', {
     p_owned_id: ownedId,
+  })
+}
+
+export async function deleteDecorations(ownedIds: string[]) {
+  return rpc<DeleteDecorationsResult>('delete_decorations', {
+    p_owned_ids: ownedIds,
   })
 }
 

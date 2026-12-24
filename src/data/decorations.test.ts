@@ -17,7 +17,7 @@ function distance(
 }
 
 describe('decoration catalogue', () => {
-  it('keeps the approved six items and prices', () => {
+  it('keeps the approved shop items and prices', () => {
     expect(DECORATION_CATALOG.map((item) => [item.id, item.price])).toEqual([
       ['mushroom', 12],
       ['watering-can', 18],
@@ -25,6 +25,16 @@ describe('decoration catalogue', () => {
       ['lantern', 36],
       ['fence', 48],
       ['bench', 60],
+      ['lavender', 14],
+      ['flowers-pink', 14],
+      ['flowers-white', 14],
+      ['sunflower', 16],
+      ['mossy-rock', 16],
+      ['hydrangea', 18],
+      ['garden-signpost', 22],
+      ['flowering-shrub', 26],
+      ['garden-shrub', 28],
+      ['birdbath', 34],
     ])
   })
 
