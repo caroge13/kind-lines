@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
+import { UI_ASSETS } from '../../assets/uiAssets'
 import type { Profile } from '../../data/worldTypes'
 import { getCharacterSprite } from '../../scene/assets'
 import { SoftPanel } from '../ui/SoftPanel'
@@ -44,8 +45,8 @@ export function HowToPlayPanel({
             onClick={(event) => event.stopPropagation()}
             className="flex max-h-[min(38rem,calc(100vh-6.5rem))] w-full max-w-sm flex-col"
           >
-            <SoftPanel variant="guide" className="relative flex min-h-0 flex-1 flex-col">
-              <div className="bg-sage-wash px-4 pt-4 pb-3">
+            <SoftPanel variant="guide" className="relative flex min-h-0 flex-1 flex-col px-2 pb-2">
+              <div className="pt-1">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     {view === 'settings' ? (
@@ -76,9 +77,15 @@ export function HowToPlayPanel({
                     ×
                   </button>
                 </div>
+                <img
+                  src={UI_ASSETS.floralScrollAccent}
+                  alt=""
+                  className="mx-auto mt-1 h-6 w-auto"
+                />
+                <span className="kl-stitch mt-1" />
               </div>
 
-              <div className="mt-3 min-h-0 flex-1 overflow-y-auto px-4 pr-5">
+              <div className="mt-2 min-h-0 flex-1 overflow-y-auto pr-1">
                 {view === 'settings' ? (
                   <SettingsDetails profile={profile} spriteSrc={sprite?.src} />
                 ) : (
@@ -90,7 +97,7 @@ export function HowToPlayPanel({
                 <button
                   type="button"
                   onClick={() => setView('settings')}
-                  className="mx-4 mt-3 mb-4 self-start text-xs font-extrabold text-ink-soft underline decoration-beige underline-offset-2"
+                  className="mt-2 mb-1 self-start text-xs font-extrabold text-ink-soft underline decoration-beige underline-offset-2"
                 >
                   Settings
                 </button>
@@ -131,7 +138,7 @@ function GuideDetails() {
         </ol>
       </section>
 
-      <section className="rounded-2xl bg-cream px-3 py-3">
+      <section className="rounded-2xl bg-cream/80 px-3 py-3">
         <h3 className="text-sm font-extrabold">A little extra</h3>
         <p className="mt-1 text-ink-soft">
           If you leave a little note about your kind act, you’ll earn 50% more

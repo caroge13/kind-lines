@@ -59,13 +59,13 @@ export function KindnessModal({
             onClick={(event) => event.stopPropagation()}
             className="w-full max-w-md"
           >
-            <SoftPanel variant="journal" className="relative p-5 sm:p-6">
+            <SoftPanel variant="journal" className="relative px-2 py-1 sm:px-3">
               <button
                 type="button"
                 onClick={close}
                 disabled={busy}
                 aria-label="Close kindness note"
-                className="absolute top-4 right-4 text-lg font-bold text-ink-soft disabled:opacity-40"
+                className="absolute top-3 right-3 text-lg font-bold text-ink-soft disabled:opacity-40"
               >
                 ×
               </button>
@@ -75,6 +75,7 @@ export function KindnessModal({
               <h2 className="mt-1 pr-8 text-xl font-extrabold">
                 What kind thing did you do today?
               </h2>
+              <span className="kl-stitch mt-2" />
               <p className="mt-1 text-sm font-semibold text-ink-soft">
                 A short note is optional. You can also just take a step.
               </p>
@@ -107,7 +108,7 @@ export function KindnessModal({
                   type="button"
                   onClick={() => submit(true)}
                   disabled={busy}
-                  className="kl-btn-soft flex-1 py-3"
+                  className="kl-btn-soft flex-1"
                 >
                   Leave a note
                 </button>
@@ -115,7 +116,7 @@ export function KindnessModal({
                   type="button"
                   onClick={() => submit(false)}
                   disabled={busy}
-                  className="kl-btn-secondary flex-1 py-3"
+                  className="kl-btn-secondary flex-1"
                 >
                   Just take a step
                 </button>

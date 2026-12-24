@@ -37,7 +37,7 @@ These were approved and should not be reopened unless the user asks.
 | Deployment | Vercel hosts the SPA. `vercel.json` rewrites all routes to `index.html` so client-side paths such as `/join/:token` work. |
 | Identity | Supabase anonymous auth. Guest nickname and avatar. Account upgrading is deferred. |
 | Worlds | One active meadow per user for MVP. |
-| Avatars | Preset character sprites. Multiple members may share an avatar. Reuse appearances when there are more friends than unique sprites. Onboarding currently offers Maple, Rio, and Luna only. Cedar, Ivy, and Theo stay idle-only and out of onboarding. |
+| Avatars | Preset character sprites. Multiple members may share an avatar. Reuse appearances when there are more friends than unique sprites. Onboarding offers Maple, Rio, Luna, Cedar, Ivy, and Theo. Existing profiles keep their saved avatar. |
 | Presence | 7-day window from last seen or latest log. Gentle presence, no streaks or guilt. No “online now” indicators. |
 | World size | 1672 × 941, matching `meadow.png`. |
 | Camera | Cover the viewport, then pan if the scaled world is larger. No automatic follow during the walk. |
@@ -63,7 +63,7 @@ These were approved and should not be reopened unless the user asks.
 | Placement | 22 predefined lawn slots in world coordinates. Small items fit any slot; medium items need medium or large slots; large items need large slots. One decoration per slot. |
 | Shop sync | Purchases and placements persist in Supabase. Other members see placed items after refresh or revisit. No Realtime. |
 | Path preview | Development-only. Available at `/?pathPreview=1` during `npm run dev`. Hidden in production builds. Does not write Supabase data. |
-| Meadow life | Milestone 7 adds lean, smell, and sit poses, flower-smelling, bench-sitting, falling petals, drifting butterflies, and slight plant sway. Sparkles and larger activity effects stay later. |
+| Meadow life | Characters can stroll, smell flowers, and sit. The permanent left bench seats two people. Purchased benches stay one-seat. Falling petals, drifting butterflies, and slight plant sway remain. |
 | Help and settings | How to Play is a short field guide opened from the header book icon. Settings is nested inside that panel. The old dedicated Settings header button is gone. |
 
 ## MVP loop
@@ -81,7 +81,7 @@ Steps 1–8 work for a guest in a shared Supabase meadow. The path also softens 
 
 ## Current product state
 
-A new guest chooses a nickname and avatar, creates or joins a meadow, and enters the shared world. Milestones 1–7 are implemented. The user confirmed that Milestone 7 works. The next conversation is reserved for final polishes.
+A new guest chooses a nickname and avatar, creates or joins a meadow, and enters the shared world. Milestones 1–7 are implemented. The user confirmed that Milestone 7 works. Milestone 8 Phases A–C are in place for visual review.
 
 Visible now:
 
@@ -94,8 +94,9 @@ Visible now:
 - The current user’s avatar walks from the nearer path end, deepens the path, and settles off the far end
 - Permanent unowned scenery, plus shop decorations placed by members
 - Header: brand, world name, private seeds, Inventory, Invite, How to Play
-- Inventory with catalogue, private seed balance, and stacked personal inventory
+- Inventory with catalogue, private seed balance, stacked personal inventory, and a simplified selected-item action
 - Slot placement, moving, putting away, and owner-only permanent deletion of decorations
+- Illustrated cream, sage, and parchment UI art on buttons, chips, panels, and popups
 - Invite panel with shareable link, Copy Link, and link rotation
 - Join flow at `/join/:token`
 - Kindness logging persisted in Supabase, then the existing walk and path deepen
@@ -110,9 +111,7 @@ Still later:
 - Optional account upgrading
 - Realtime meadow updates
 - Optional environmental activity effects
-- Ambient friend idle motion, if later requested
-- Cedar, Ivy, and Theo, only after they have complete animation sets
-- Final visual and experience polishes, if the user requests them in the next conversation
+- Remaining Milestone 8 environmental and technical polish
 
 ## Architecture
 
@@ -213,7 +212,10 @@ wear = clamp(baseline * 0.78 + vibrancy * 0.28, 0.08, 0.92)
 Meadow life in `src/scene/useMeadowLife.ts`:
 
 - Compatible flowers and plants can be smelled; benches can be sat on
-- The current player, and occasionally idle friends, walk to a nearby target, lean, smell or sit, then return
+- The permanent gingham bench has two fixed seats. Purchased benches keep one seat
+- Sitting lasts 8400ms. A solo sitter does not move to the centre of the bench
+- If both gingham seats are occupied, the next visitor chooses another activity
+- The current player, and occasionally idle friends, walk to a nearby target, lean, smell or sit, then stand
 - Ambient walks pause during kindness walks, placement, and open panels
 - Reduced motion hides petals, butterflies, sway, and ambient walks; a chosen Smell or Sit still appears briefly without travel
 
@@ -305,12 +307,11 @@ Nearest-endpoint walking and anchored popups; Inventory stacking and deletion; t
 
 **Next planned work**
 
-Final polishes, if the user requests them in the next conversation. Remaining later goals:
+Milestone 8 is in progress: movement, bench and avatars, and illustrated UI with inventory simplification are in place. Remaining polish is still planned. Remaining later goals:
 
 - Optional account upgrading, if requested
 - Optional environmental activity effects, if requested
 - Realtime sync, only if later requested
-- Cedar, Ivy, and Theo, only after complete animation sets exist
 
 ## Commands
 

@@ -26,7 +26,7 @@ export function SoftNotice({ open, title, body, onClose }: SoftNoticeProps) {
             onClick={(event) => event.stopPropagation()}
             className="w-full max-w-xs"
           >
-            <SoftPanel className="p-4">
+            <SoftPanel className="px-2 py-1">
               <div className="flex items-start justify-between gap-3">
                 <h2 className="text-base font-extrabold">{title}</h2>
                 <button

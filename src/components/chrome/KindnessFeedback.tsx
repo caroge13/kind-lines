@@ -16,7 +16,7 @@ export function KindnessFeedback({ message, seeds }: KindnessFeedbackProps) {
             initial={{ opacity: 0, y: 10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8 }}
-            className="rounded-full border border-white/80 bg-panel/94 px-4 py-2 text-center shadow-[0_12px_28px_rgba(61,52,44,0.14)]"
+            className="kl-toast px-2 py-0.5 text-center"
           >
             <p className="text-sm font-extrabold text-ink">{message}</p>
             {seeds !== null ? (

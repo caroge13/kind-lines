@@ -7,6 +7,9 @@ const AVATAR_LABELS: Record<(typeof CHARACTER_KEYS)[number], string> = {
   maple: 'Maple',
   rio: 'Rio',
   luna: 'Luna',
+  cedar: 'Cedar',
+  ivy: 'Ivy',
+  theo: 'Theo',
 }
 
 type OnboardingPageProps = {
@@ -90,7 +93,7 @@ export function OnboardingPage({
               <img
                 src={sprite.src}
                 alt=""
-                className="mx-auto h-20 w-auto object-contain object-bottom"
+                className="mx-auto h-16 w-auto object-contain object-bottom sm:h-20"
               />
               <span className="mt-2 block text-xs font-extrabold">
                 {AVATAR_LABELS[key]}
@@ -108,7 +111,7 @@ export function OnboardingPage({
         type="button"
         disabled={busy}
         onClick={() => void submit()}
-        className="kl-btn-primary mt-5 w-full py-3"
+        className="kl-btn-primary mt-5 w-full"
       >
         {busy ? 'Saving…' : submitLabel}
       </button>

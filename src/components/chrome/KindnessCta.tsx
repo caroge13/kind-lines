@@ -9,7 +9,7 @@ export function KindnessCta({ onClick, disabled = false }: KindnessCtaProps) {
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="kl-cta absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap px-5 py-3.5 text-sm sm:bottom-7 sm:px-8 sm:text-lg"
+      className="kl-cta absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap text-sm sm:bottom-7 sm:text-lg"
     >
       <FootprintsIcon />
       {disabled ? 'Walking the path…' : 'I did something kind!'}

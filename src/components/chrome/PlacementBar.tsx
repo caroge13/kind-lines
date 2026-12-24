@@ -23,7 +23,7 @@ export function PlacementBar({
 }: PlacementBarProps) {
   return (
     <div className="absolute inset-x-3 bottom-5 z-30 flex justify-center sm:bottom-7">
-      <SoftPanel className="w-full max-w-md p-3">
+      <SoftPanel className="w-full max-w-md px-2 py-1">
         <p className="text-sm font-extrabold">
           Place {itemName}
           {remainingCount > 1 ? ` · ${remainingCount} left` : ''}

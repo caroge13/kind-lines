@@ -1,6 +1,6 @@
 export type AvatarPose = 'idle' | 'walk' | 'rest' | 'lean' | 'smell' | 'sit'
 
-export type CharacterKey = 'maple' | 'rio' | 'luna'
+export type CharacterKey = 'maple' | 'rio' | 'luna' | 'cedar' | 'ivy' | 'theo'
 
 export type KindnessNote = {
   id: string

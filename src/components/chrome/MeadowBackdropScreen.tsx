@@ -15,7 +15,7 @@ export function MeadowBackdropScreen({ children }: MeadowBackdropScreenProps) {
         className="absolute inset-0 h-full w-full object-cover"
       />
       <div className="kl-overlay-strong absolute inset-0" />
-      <SoftPanel className="relative z-10 w-full max-w-md p-5 sm:p-6">
+      <SoftPanel className="relative z-10 w-full max-w-md px-3 py-2 sm:px-4">
         {children}
       </SoftPanel>
     </main>

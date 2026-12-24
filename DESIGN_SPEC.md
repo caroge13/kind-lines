@@ -24,17 +24,19 @@ Palette in use:
 
 Button and surface roles:
 
-- Primary CTA and main actions: moss gradient with cream text
-- Header nav: cream chips; Invite uses a sage wash
-- Secondary actions: warm beige with earth text
-- Soft actions: sage wash with moss text
-- Delete, speech, and friend notes: blush wash and rose
-- Journal panels: lined cream paper for kindness logging
-- Field guide panels: sage header band for How to Play
-- Inventory slots: cream tiles with sage selection
-- Decoration menus: compact earth border
+- Primary CTA and main actions: illustrated sage button art with cream text
+- Header nav and chips: illustrated cream button art; Invite and the active Inventory tab use soft sage art
+- Secondary actions: illustrated cream button art with earth text
+- Soft actions: illustrated sage wash button art with moss text
+- Delete actions: illustrated blush button art
+- Compact steppers, shop Buy buttons, and small Manage controls use a quiet sage pill
+- Panels, Inventory, How to Play, Invite, and onboarding: illustrated large parchment frame
+- Journal panels: lined cream paper inside the parchment frame
+- Friend notes: illustrated speech-bubble card, still anchored near the avatar
+- Decoration menus: illustrated small parchment card
+- Botanical accents stay sparse: a daisy on Inventory, a floral scroll on How to Play, and stitched dividers on journal, guide, and Manage sections
 
-`SoftPanel` variants: `panel`, `inventory`, `journal`, `guide`, `speech`, `menu`.
+`SoftPanel` variants: `panel`, `inventory`, `journal`, `guide`, `speech`, `menu`, `chip`.
 
 ## UI chrome
 
@@ -43,7 +45,7 @@ Keep this layout unless the user asks to change it.
 - Top left: Kind Lines brand, world name
 - Top right: seeds, Inventory, Invite, How to Play
 - Bottom center: “I did something kind!”
-- Friend notes: anchored speech popup near the selected avatar, with blush border and pointer
+- Friend notes: anchored speech popup near the selected avatar, with illustrated speech-bubble art and a small pointer
 - A one-member meadow shows “Just you for now. Invite a friend whenever you like.” under the world name. It does not show member counts.
 - Kindness modal: bottom-aligned on small screens, centered on `sm+`
 - Kindness feedback: quiet message and seed reward above the CTA
@@ -78,7 +80,11 @@ Inventory panel:
 - My Items uses a stacked grid. Identical copies share one tile with a quantity badge
 - Empty inventory: “You haven't collected any little treasures yet.”
 - Unplaced items can be placed, including several copies in sequence. Placed items can be found, moved, or put away.
-- Owners can permanently delete unplaced copies after confirming “Let this little treasure go?”
+- A selected item shows its illustration, name, and owned / placed / ready counts
+- The primary action is **Place in meadow** when ready copies exist, with a quantity stepper when more than one copy is ready. If every copy is already placed, the primary action is **Find in meadow**
+- When some copies are ready and some are placed, placement stays primary and placed copies stay reachable in Manage
+- Manage holds compact Find, Move, Put away, and Delete controls. Delete keeps a quantity stepper when more than one copy is owned
+- Owners can permanently delete copies after confirming “Let this little treasure go?”
 - Closing Inventory also dismisses an unfinished delete confirmation
 - No refunds or resale
 
@@ -88,7 +94,7 @@ Placement:
 - Tapping a marker shows a semi-transparent preview
 - Place confirms. Cancel keeps the item in inventory.
 - The kindness CTA is hidden while placing
-- Owners who tap their decoration see a compact earth-bordered menu with Move and Put away, plus Smell or Sit when the item supports it
+- Owners who tap their decoration see a compact parchment menu with Move and Put away, plus Smell or Sit when the item supports it
 - Friends who tap a decoration see its name and “Placed by …”
 - The permanent potted plant and bench also open Smell or Sit menus. Other permanent scenery stays unclickable.
 
@@ -300,7 +306,7 @@ Permanent unowned scenery, spread across the meadow:
 | mushroom | 448, 872 | 0.28 |
 | lantern | 468, 528 | 0.22 |
 | potted plant | 692, 418 | 0.20 |
-| bench | 1264, 492 | 0.28 |
+| gingham bench | 408, 604 | 0.20 |
 | watering can | 1148, 892 | 0.20 |
 | fence | 1396, 488 | 0.22 |
 
@@ -327,15 +333,25 @@ Shop catalogue and prices:
 | fence | 48 |
 | bench | 60 |
 
-Smellable items: potted plant, lavender, sunflower, hydrangea, flowering shrub, pink flowers, and white flowers. Sit target: bench.
+Smellable items: potted plant, lavender, sunflower, hydrangea, flowering shrub, pink flowers, and white flowers. Sit targets: the permanent gingham bench, and any purchased wooden bench.
 
 During placement, friend and decoration clicks are disabled, the kindness CTA is hidden, and the mobile pan hint is hidden.
 
 Meadow life:
 
-- Maple, Rio, and Luna have lean, smell, and sit poses in addition to idle, walk, walk-2, and rest
+- Maple, Rio, Luna, Cedar, Ivy, and Theo have lean, smell, and sit poses in addition to idle, walk, walk-2, and rest
+- The permanent scenery bench is the two-seat gingham bench on the left lawn. Purchased benches keep the original wooden sprite and one seat
+- The gingham bench has fixed left and right seats. A solo sitter stays on the claimed seat. A third visitor chooses another activity
+- Sitting lasts 8400ms, twice the earlier 4200ms sit. After standing, the sitter steps to the front of the bench
+- Walk frames share one facing direction. Characters turn in place, then walk. Facing stays locked for that walk instead of flipping mid-stride
+- Walking is slow enough for footsteps to read, rather than a glide
 - The current player can smell compatible flowers or plants, or sit on a bench, from the object menu
-- Idle friends and the current player may occasionally do the same interactions on their own, then return to their rest spots
+- Idle friends and the current player occasionally stroll to nearby lawn waypoints, pause, and sometimes smell flowers or sit
+- Ambient strolling stays local, never deepens the path, and never awards seeds
+- Resting friends stay still
+- After a kindness walk, the player steps aside, rests briefly, then may stroll from that spot
+- Kindness walking interrupts ambient activity and takes priority
+- Avatars stay fully opaque during a kindness walk; only locked controls fade
 - Interactions pause during kindness walks, placement, and open panels
 - A few cherry petals fall near the left blossoms, and one or two butterflies drift across the lawn
 - Placed plants and flowers sway very slightly
@@ -356,21 +372,23 @@ Original files stay in `src/assets/`:
 | `tree.png` | 1086×1448 RGBA | Cherry tree |
 | `tree2.png` | 1086×1448 RGBA | Leafy tree |
 | `kind_lines_m7_extra_assets/` | isolated RGBA PNGs | Walk-2 frames, extra decorations, ambient sprites, idle-only Cedar / Ivy / Theo |
+| `kind_lines_m8_asset_pack/` | isolated RGBA PNGs | Cedar / Ivy / Theo full pose sets, two-person gingham bench, illustrated UI |
 
 Sprite sheets already have transparency. Extraction crops, trims, and cleans fringe. It does not recolor the art.
 
 Extracted library:
 
-- `characters/` — idle, walk, walk-2, rest, lean, smell, and sit for Maple, Rio, and Luna
-- `decorations/` — original fixtures plus the approved shop extras
+- `characters/` — idle, walk, walk-2, rest, lean, smell, and sit for Maple, Rio, Luna, Cedar, Ivy, and Theo
+- `decorations/` — original fixtures plus the approved shop extras and the gingham scenery bench
 - `ambient/` — 3 cherry petals and 2 butterfly poses
 - `vegetation/` — flowers, shrub, grass, lilies
 - `rocks/mossy-rocks.png`
 - `trees/` — cherry and leafy trees
 - `path/` — wear textures
+- `ui/` — cleaned illustrated buttons, panels, speech cards, help icon, and botanical accents. Rebuild with `python scripts/clean_m8_ui.py`. The original pack files stay untouched.
 - `manifest.json` — size and extractor anchors
 
-`src/scene/assets.ts` is the runtime catalog. It imports the meadow, path textures, character poses, shop decorations, and ambient sprites. Unused extracted assets stay on disk for later. Cedar, Ivy, and Theo remain idle-only and stay out of onboarding.
+`src/scene/assets.ts` is the runtime catalog. It imports the meadow, path textures, character poses, shop decorations, and ambient sprites. Illustrated UI art is imported from `src/assets/uiAssets.ts` and `src/index.css`. Unused extracted assets stay on disk for later. Onboarding offers Maple, Rio, Luna, Cedar, Ivy, and Theo.
 
 To add a sprite:
 
@@ -381,7 +399,7 @@ To add a sprite:
 
 If extraction changes a used sprite’s size, update `assets.ts`. The runtime catalog does not read `manifest.json` automatically.
 
-Character reuse: if `characterKey` is unknown, `resolveCharacterKey()` picks maple/rio/luna from a hash of friend id.
+Character reuse: if `characterKey` is unknown, `resolveCharacterKey()` picks one of the six known avatars from a hash of friend id.
 
 Walk sprites currently face right. Flip them when travel is leftward.
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DecorationPanel } from '../components/chrome/DecorationPanel'
 import { FriendProfilePanel } from '../components/chrome/FriendProfilePanel'
 import { InvitePanel } from '../components/chrome/InvitePanel'
@@ -18,6 +18,7 @@ import {
   interactionLabel,
   sceneryInteractionName,
 } from '../data/meadowInteractions'
+import { sceneryObstacles } from '../data/meadowRoam'
 import { MEADOW_SCENERY } from '../data/meadowScenery'
 import { membersToFriends } from '../data/memberPlacement'
 import { derivePathProgress, mockContributions } from '../data/pathProgress'
@@ -93,8 +94,25 @@ export function MeadowPage() {
   )
   const lawnRest = friends.find((friend) => friend.id === playerId) ?? PLAYER_REST
   const playerRest = playerStand ?? lawnRest
+  const settleTimerRef = useRef<number | null>(null)
+  const [settlingAfterWalk, setSettlingAfterWalk] = useState(false)
   const handleSettled = useCallback((rest: { x: number; y: number }) => {
     setPlayerStand(rest)
+    setSettlingAfterWalk(true)
+    if (settleTimerRef.current !== null) {
+      window.clearTimeout(settleTimerRef.current)
+    }
+    settleTimerRef.current = window.setTimeout(() => {
+      settleTimerRef.current = null
+      setSettlingAfterWalk(false)
+    }, 1800)
+  }, [])
+  useEffect(() => {
+    return () => {
+      if (settleTimerRef.current !== null) {
+        window.clearTimeout(settleTimerRef.current)
+      }
+    }
   }, [])
   const handleCameraChange = useCallback((next: MeadowCamera) => {
     setCamera(next)
@@ -110,11 +128,7 @@ export function MeadowPage() {
     const others = friends
       .filter((friend) => friend.id !== playerId)
       .map((friend) => ({ x: friend.x, y: friend.y, radius: 58 }))
-    const scenery = MEADOW_SCENERY.map((item) => ({
-      x: item.x,
-      y: item.y,
-      radius: 62,
-    }))
+    const scenery = sceneryObstacles()
     const placed = (meadow?.placedDecorations ?? []).map((item) => ({
       x: item.x,
       y: item.y,
@@ -188,6 +202,7 @@ export function MeadowPage() {
   )
   const lifePaused =
     sequenceLocked ||
+    settlingAfterWalk ||
     Boolean(placement) ||
     kindnessOpen ||
     inviteOpen ||
@@ -200,12 +215,16 @@ export function MeadowPage() {
     playerHome: { x: playerRest.x, y: playerRest.y },
     friends,
     targets: interactionTargets,
+    obstacles: walkObstacles,
   })
 
   const sceneFriends = friends.map((friend) => {
     const base =
       friend.id === playerId ? { ...friend, ...view.player } : friend
-    const live = sequenceLocked ? undefined : life.presence[friend.id]
+    const live =
+      friend.id === playerId && sequenceLocked
+        ? undefined
+        : life.presence[friend.id]
     return live ? { ...base, ...live } : base
   })
 
@@ -313,6 +332,13 @@ export function MeadowPage() {
       meadow.logs.filter((log) => log.userId === playerId).length + 1
     const requestId = createClientRequestId()
 
+    const walkFrom = life.getPlayerPoint() ?? {
+      x: playerRest.x,
+      y: playerRest.y,
+    }
+    const walkFacing =
+      life.presence[playerId]?.facing ?? view.facing
+
     setSaving(true)
     setSaveError(null)
 
@@ -338,6 +364,7 @@ export function MeadowPage() {
       })
       setKindnessOpen(false)
 
+      life.releaseActor(playerId)
       play({
         fromPath: previousPath,
         toPath: derivePathProgress(
@@ -352,6 +379,8 @@ export function MeadowPage() {
         contributionCount: personalCount,
         previousSeedBalance: previousSeeds,
         obstacles: walkObstacles,
+        from: walkFrom,
+        fromFacing: walkFacing,
       })
     } catch (caught) {
       setSaveError(
@@ -610,7 +639,7 @@ export function MeadowPage() {
       />
 
       {meadow.members.length === 1 && !selectedFriendId && !placement ? (
-        <p className="pointer-events-none absolute top-[6.75rem] left-2 z-10 max-w-[18rem] rounded-2xl bg-panel/88 px-3 py-2 text-xs font-bold text-ink-soft shadow-sm sm:top-[5.75rem] sm:left-5 sm:max-w-sm sm:text-sm">
+        <p className="kl-chip pointer-events-none absolute top-[6.75rem] left-2 z-10 max-w-[18rem] px-1 py-0.5 text-xs font-bold text-ink-soft sm:top-[5.75rem] sm:left-5 sm:max-w-sm sm:text-sm">
           Just you for now. Invite a friend whenever you like.
         </p>
       ) : null}

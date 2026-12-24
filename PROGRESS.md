@@ -21,11 +21,39 @@ Handoff for the next agent. Read `PROJECT_SPEC.md` and `DESIGN_SPEC.md` first. A
 - Milestone 7 Phase F verification is complete.
 - The live shop lists the 16 approved decorations and prices after the Milestone 7 shop migration.
 - The live kindness reward includes the 50% reflection bonus for non-empty notes.
-- New idle-only avatars stay out of onboarding.
+- Onboarding now offers Maple, Rio, Luna, Cedar, Ivy, and Theo. Existing profiles keep their saved avatar.
 - Earlier friends/notes and persistence goals were absorbed into Milestone 3.
 - Account upgrading remains deferred.
 - The user asked agents to consult them before major product, UX, architecture, or design decisions.
-- The next conversation is reserved for final polishes. Do not start that work until the user asks.
+- Milestone 8 is approved. Phase A movement, Phase B bench plus avatar expansion, and Phase C illustrated UI plus inventory simplification are in place for visual review. Environmental and technical polish is still pending.
+
+Last verified on Thursday Dec 24, 2026 for Milestone 8 Phase C:
+
+- Illustrated buttons, nav chips, parchment panels, speech cards, and menus use cleaned library copies of the Milestone 8 UI art
+- Original `kind_lines_m8_asset_pack/ui` files were left unchanged
+- Header Inventory, Invite, seeds, and How to Play stay on screen at 1440×900 and 390×844. On a phone, the world name sits on its own row so it is not truncated
+- Inventory selected items show illustration, name, owned / placed / ready counts, a contextual Place in meadow or Find in meadow action, and compact Manage controls
+- Placement, cancel, Find, Put away, and delete confirmation still work
+- `npm test` passed: 47 tests
+- `npm run lint` passed, with existing informational React warnings only
+- `npm run build` passed. The production bundle still warns that the main JS chunk is larger than 500 kB
+
+Last verified on Thursday Dec 24, 2026 for Milestone 8 Phase B:
+
+- The permanent scenery bench is the left-lawn gingham bench; purchased benches keep the original wooden sprite and one seat
+- The gingham bench has fixed left and right seats, local occupancy, and an 8400ms sit
+- Cedar, Ivy, and Theo use the same movement and interaction system as Maple, Rio, and Luna
+- Rio sat on the right seat of the new bench without recentering
+- `npm test` passed: 47 tests
+
+Last verified on Thursday Dec 24, 2026 for Milestone 8 Phase A:
+
+- Walk-2 sprites for Maple, Rio, and Luna now face the same direction as the first walk frame
+- Facing stays stable while walk frames alternate
+- Avatars remain fully opaque during kindness walks
+- Ambient strolling and flower visits happen locally without path progression
+- After a kindness walk, the player remains at the far-end rest and can later stroll from there
+- `npm test` passed: 43 tests
 
 Last verified on Wednesday Dec 23, 2026:
 
@@ -198,13 +226,31 @@ Phase F, complete:
 - Closing Inventory now clears an unfinished delete confirmation
 - The user confirmed that everything works
 
+### Milestone 8 — Game feel, visual identity, and world expansion
+
+Phase A, in place for visual review:
+
+- Walk frames share one facing direction, characters turn before walking, and walking is slow enough for footsteps to read
+- Ambient strolling stays local and never deepens the path
+
+Phase B, in place for visual review:
+
+- Permanent scenery uses the two-seat gingham bench on the left lawn
+- Cedar, Ivy, and Theo joined onboarding and share the existing movement and interaction system
+
+Phase C, in place for visual review:
+
+- Milestone 8 UI art was cleaned into `src/assets/library/ui/` without modifying the original pack
+- Buttons, nav, chips, parchment panels, speech cards, and menus use the illustrated assets through real HTML/CSS controls
+- Inventory keeps the stacked grid. The selected item now has one contextual primary action and compact Manage controls for Find, Move, Put away, and Delete
+
 ## Current implementation notes
 
 The app boots through `SessionProvider` and `AppGate`. Guests onboard, create or join a world, then enter `MeadowPage`.
 
 Working interactions:
 
-- Choose a nickname and avatar without email
+- Choose a nickname and one of six avatars without email
 - Create a meadow and invite friends
 - Join from `/join/:token`
 - See actual members in the meadow
@@ -214,10 +260,11 @@ Working interactions:
 - Click a friend to read their persisted notes
 - Close friend notes by clicking outside, pressing Escape, or using ×
 - See a quiet invite cue when the meadow still has one member
-- Open Inventory, buy decorations, stack owned copies, place several copies in sequence, find them, move them, put them away, and permanently delete unplaced copies
+- Open Inventory, buy decorations, stack owned copies, place several copies in sequence, find them, move them, put them away, and permanently delete copies
 - See a friend’s placed decoration and its quiet attribution
 - Invite, Inventory, and How to Play open real panels; Settings is nested in How to Play
-- Chrome uses the cream / sage / blush visual system, with a moss kindness CTA
+- Chrome uses illustrated cream, sage, and blush UI art over the cream / sage / blush visual system, with a sage kindness CTA
+- Inventory selected items show owned, placed, and ready counts, then Place in meadow or Find in meadow
 - Smell compatible flowers or plants, and sit on a bench
 - See falling petals, drifting butterflies, and slight plant sway
 - Escape closes overlays when a walk is not running, and cancels placement
@@ -231,7 +278,6 @@ Not working yet, by design:
 - Realtime meadow updates
 - Larger environmental activity effects
 - Continuous friend idle cycles
-- Cedar, Ivy, and Theo in onboarding
 - Later content expansion, if requested
 
 Milestone 2 local progress remains in `kind-lines.local-world.v1` and is not imported or deleted.
@@ -362,10 +408,9 @@ These are real current issues, not future-milestone gaps.
 
 ## Outstanding work
 
-Milestone 7 is complete. Remaining planned product work:
+Milestone 8 is in progress. Remaining planned product work:
 
-- Final visual and experience polishes, if the user requests them in the next conversation
-- Keep Cedar, Ivy, and Theo out of onboarding until they have complete animation sets
+- Environmental and technical polish from the Milestone 8 plan, after Phase C visual review
 - Optional account upgrading, if requested
 - Realtime sync, only if later requested
 - Extra lawn slots, only if later requested
@@ -433,6 +478,9 @@ UI:
 - `src/components/chrome/MeadowBackdropScreen.tsx`
 - `src/components/chrome/SoftNotice.tsx` — unused leftover
 - `src/components/ui/SoftPanel.tsx`
+- `src/assets/uiAssets.ts` — illustrated UI accents and the help icon
+- `src/assets/library/ui/` — cleaned Milestone 8 UI art
+- `scripts/clean_m8_ui.py` — fringe cleanup into the library; the original pack stays untouched
 
 Data and backend:
 
@@ -470,7 +518,8 @@ Assets and scripts:
 
 - `src/assets/` originals
 - `src/assets/kind_lines_m7_extra_assets/` supplemental Milestone 7 sprites
-- `src/assets/library/` extracted sprites, path textures, ambient sprites, manifest
+- `src/assets/library/` extracted sprites, path textures, ambient sprites, illustrated UI, manifest
+- `src/assets/kind_lines_m8_asset_pack/` original Milestone 8 character, bench, and UI art
 - `scripts/extract_sprites.py`
 - `scripts/make_path_textures.py`
 - `scripts/inspect_sprites.py` — leftover debug script
@@ -511,4 +560,4 @@ Housekeeping still open, not required for the next feature milestone:
 5. If notes still award only the base seeds, re-apply `supabase/migrations/20261223_milestone7_reflection_bonus.sql`.
 6. Confirm you are on `milestone-7-visual-polish` and that it includes the Milestone 7 completion commit.
 7. Wait for the user to describe the final polishes. Do not start later work until they ask.
-8. Work on a branch unless the user asks otherwise. Do not rebuild the meadow, re-extract assets, rework auth, or add Realtime unless the user asks. Do not enable Cedar, Ivy, or Theo in onboarding.
+8. Work on a branch unless the user asks otherwise. Do not rebuild the meadow, re-extract assets, rework auth, or add Realtime unless the user asks. Continue Milestone 8 from Phase D after the user reviews Phase C.

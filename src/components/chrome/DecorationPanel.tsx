@@ -45,7 +45,7 @@ export function DecorationPanel({
       worldY={decoration?.y ?? 0}
       worldHeight={worldHeight}
       prefer="beside"
-      widthClassName="w-[min(16.5rem,calc(100vw-1.5rem))]"
+      widthClassName="w-[min(18.75rem,calc(100vw-1.5rem))]"
       labelledBy="decoration-title"
       tone="menu"
       onClose={onClose}
@@ -90,7 +90,7 @@ export function DecorationPanel({
                 type="button"
                 disabled={busy}
                 onClick={onMove}
-                className="kl-btn-soft flex-1"
+                className="kl-btn-soft flex-1 whitespace-nowrap"
               >
                 Move
               </button>
@@ -98,7 +98,7 @@ export function DecorationPanel({
                 type="button"
                 disabled={busy}
                 onClick={onPutAway}
-                className="kl-btn-secondary flex-1"
+                className="kl-btn-secondary flex-1 whitespace-nowrap"
               >
                 Put away
               </button>
